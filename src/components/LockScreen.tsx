@@ -104,17 +104,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
   const handleDigit = useCallback(
     (digit: string) => {
       if (unlockedRef.current || status === 'error') return;
+      if (pin.length >= 4) return;
       setErrorMsg('');
-      setPin((prev) => {
-        if (prev.length >= 4) return prev;
-        const next = prev + digit;
-        if (next.length === 4) {
-          evaluatePin(next);
-        }
-        return next;
-      });
+      const next = pin + digit;
+      setPin(next);
+      if (next.length === 4) {
+        evaluatePin(next);
+      }
     },
-    [evaluatePin, status]
+    [evaluatePin, pin, status]
   );
 
   const handleBackspace = useCallback(() => {

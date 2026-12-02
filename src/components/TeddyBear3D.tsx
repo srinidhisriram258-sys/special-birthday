@@ -99,7 +99,7 @@ export const TeddyBear3D: React.FC = () => {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 24, scale: 0.85 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-[18] flex flex-col items-end pointer-events-none select-none"
+      className="fixed bottom-2 right-2 sm:bottom-5 sm:right-5 z-[18] flex flex-col items-end pointer-events-none select-none"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {/* Speech Bubble */}
@@ -166,7 +166,7 @@ export const TeddyBear3D: React.FC = () => {
           }
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.94 }}
-          className="relative w-[88px] h-[88px] sm:w-[144px] sm:h-[144px] flex items-center justify-center cursor-pointer focus:outline-none"
+          className="relative w-[72px] h-[72px] sm:w-[136px] sm:h-[136px] flex items-center justify-center cursor-pointer focus:outline-none"
           aria-label="Tap teddy bear for a hug"
           title="Tap me for a hug! 🧸"
         >

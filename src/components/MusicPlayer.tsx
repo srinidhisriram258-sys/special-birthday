@@ -38,8 +38,14 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
   const objectUrlRef = useRef<string | null>(null);
   const pendingStartTimeRef = useRef<number | null>(START_TIME_SECONDS);
   const hasStartedOnceRef = useRef<boolean>(false);
+  const playInFlightRef = useRef<boolean>(false);
+  const isSynthActiveRef = useRef<boolean>(false);
 
-  // Initialize single HTMLAudioElement (never duplicated across screen transitions)
+  useEffect(() => {
+    isSynthActiveRef.current = isSynthActive;
+  }, [isSynthActive]);
+
+  // Initialize single persistent HTMLAudioElement at app level
   useEffect(() => {
     const audio = new Audio();
     audio.src = birthdayConfig.music.defaultAudioPath;
@@ -49,7 +55,11 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
     audioRef.current = audio;
 
     const applyPendingOffset = () => {
-      if (pendingStartTimeRef.current !== null && audio.duration > pendingStartTimeRef.current) {
+      if (
+        pendingStartTimeRef.current !== null &&
+        Number.isFinite(audio.duration) &&
+        audio.duration > pendingStartTimeRef.current
+      ) {
         audio.currentTime = pendingStartTimeRef.current;
         setCurrentTime(pendingStartTimeRef.current);
         pendingStartTimeRef.current = null;
@@ -66,9 +76,21 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
       setAudioError(null);
       applyPendingOffset();
     };
+    const onPlaying = () => {
+      setIsPlaying(true);
+      setNeedsUserTapPrompt(false);
+    };
+    const onPause = () => {
+      if (!isSynthActiveRef.current) {
+        setIsPlaying(false);
+      }
+    };
     const onEnded = () => {
       // Loop back to 00:13 (START_TIME_SECONDS) seamlessly
-      const loopPoint = audio.duration > START_TIME_SECONDS ? START_TIME_SECONDS : 0;
+      const loopPoint =
+        Number.isFinite(audio.duration) && audio.duration > START_TIME_SECONDS
+          ? START_TIME_SECONDS
+          : 0;
       audio.currentTime = loopPoint;
       audio.play().catch(() => {
         setIsPlaying(false);
@@ -86,6 +108,8 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
     audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('loadedmetadata', onLoadedMetadata);
     audio.addEventListener('canplay', onCanPlay);
+    audio.addEventListener('playing', onPlaying);
+    audio.addEventListener('pause', onPause);
     audio.addEventListener('ended', onEnded);
     audio.addEventListener('error', onError);
 
@@ -96,6 +120,8 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
       audio.removeEventListener('timeupdate', onTimeUpdate);
       audio.removeEventListener('loadedmetadata', onLoadedMetadata);
       audio.removeEventListener('canplay', onCanPlay);
+      audio.removeEventListener('playing', onPlaying);
+      audio.removeEventListener('pause', onPause);
       audio.removeEventListener('ended', onEnded);
       audio.removeEventListener('error', onError);
       if (objectUrlRef.current) {
@@ -109,6 +135,7 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
     async (seekToSpecialMoment: boolean = false) => {
       const audio = audioRef.current;
       if (!audio) return;
+      if (playInFlightRef.current || !audio.paused) return;
 
       romanticSynth.stop();
       setIsSynthActive(false);
@@ -120,7 +147,11 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
       }
 
       if (seekToSpecialMoment && !hasStartedOnceRef.current) {
-        if (audio.readyState >= 1 && audio.duration > START_TIME_SECONDS) {
+        if (
+          audio.readyState >= 1 &&
+          Number.isFinite(audio.duration) &&
+          audio.duration > START_TIME_SECONDS
+        ) {
           audio.currentTime = START_TIME_SECONDS;
           setCurrentTime(START_TIME_SECONDS);
           pendingStartTimeRef.current = null;
@@ -129,6 +160,7 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
         }
       }
 
+      playInFlightRef.current = true;
       try {
         audio.volume = isMuted ? 0 : volume;
         await audio.play();
@@ -137,16 +169,17 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
         setNeedsUserTapPrompt(false);
         setAudioError(null);
       } catch (err) {
-        if (err instanceof DOMException && err.name === 'NotAllowedError') {
-          setIsPlaying(false);
+        setIsPlaying(false);
+        if (err instanceof DOMException && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
           setNeedsUserTapPrompt(true);
         } else {
-          setIsPlaying(false);
           setExpanded(true);
           setAudioError(
             'Unable to load public/assets/neeyum-naanum.mp3. Place the MP3 in public/assets/ or upload a file.'
           );
         }
+      } finally {
+        playInFlightRef.current = false;
       }
     },
     [audioError, isMuted, volume]
@@ -157,15 +190,13 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
     ref,
     () => ({
       startFromSpecialMoment: () => {
-        if (!isPlaying) {
-          playAudio(true);
-        }
+        playAudio(true);
       },
     }),
-    [isPlaying, playAudio]
+    [playAudio]
   );
 
-  // If browser blocked autoplay after unlock, listen for next valid user tap/keypress
+  // If browser blocked autoplay after unlock, retry on the very next direct user tap/keypress
   useEffect(() => {
     if (!needsUserTapPrompt) return;
 
@@ -181,12 +212,19 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
     };
   }, [needsUserTapPrompt, playAudio]);
 
-  // Also attempt playback on Enter Surprise if not already playing
+  // Fallback attempt if user entered Surprise via another path without PIN gesture
   useEffect(() => {
-    if (started && !isPlaying && !audioError && !hasStartedOnceRef.current) {
+    if (
+      started &&
+      !isPlaying &&
+      !audioError &&
+      !hasStartedOnceRef.current &&
+      !playInFlightRef.current &&
+      !needsUserTapPrompt
+    ) {
       playAudio(true);
     }
-  }, [started, isPlaying, audioError, playAudio]);
+  }, [started, isPlaying, audioError, needsUserTapPrompt, playAudio]);
 
   const pauseAudio = () => {
     if (audioRef.current) {
@@ -287,15 +325,15 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
 
   return (
     <>
-      {/* Non-intrusive Autoplay Fallback Prompt (shown only if browser rejected audio.play()) */}
+      {/* Minimal Tap-to-Play Fallback Prompt when browser blocks autoplay */}
       {needsUserTapPrompt && !isPlaying && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-auto">
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[150] pointer-events-auto">
           <button
             type="button"
             onClick={() => playAudio(true)}
-            className="px-4 py-2 rounded-full glass-panel-glow border border-pink-400/45 text-xs sm:text-sm font-medium text-pink-100 shadow-[0_0_25px_rgba(255,42,141,0.45)] animate-pulse cursor-pointer whitespace-nowrap"
+            className="px-4 py-2 rounded-full glass-panel-glow border border-[#D8B18C]/60 text-xs sm:text-sm font-medium text-[#FFF4F7] shadow-[0_0_25px_rgba(232,62,145,0.45)] animate-pulse cursor-pointer whitespace-nowrap"
           >
-            Tap anywhere to start our song ❤️
+            Tap to play our song ❤️
           </button>
         </div>
       )}
@@ -303,7 +341,6 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
       <div className="fixed top-4 right-4 z-50 flex flex-col items-end">
         {/* Mini Toggle Button + Animated Equalizer */}
         <div className="flex items-center gap-2">
-          {/* Subtle Animated Equalizer while actual audio is playing */}
           {isPlaying && !isSynthActive && !audioError && (
             <div
               className="flex items-end gap-[3px] h-6 px-2.5 bg-black/45 backdrop-blur-md rounded-full border border-pink-500/30 py-1.5 shadow-[0_0_12px_rgba(255,42,141,0.25)]"
@@ -360,7 +397,6 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
               </button>
             </div>
 
-            {/* Missing / Error Notice (honest feedback, never fakes MP3 playback) */}
             {audioError && (
               <div className="mb-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-left">
                 <div className="flex items-start gap-2 text-[11px] text-amber-200 leading-relaxed">
@@ -379,7 +415,6 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
               </div>
             )}
 
-            {/* Progress Bar (when real MP3 or uploaded audio is loaded) */}
             {!isSynthActive && !audioError && duration > 0 && (
               <div className="mb-3">
                 <input
@@ -398,7 +433,6 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
               </div>
             )}
 
-            {/* Main Controls */}
             <div className="flex items-center justify-between pt-1">
               <div className="flex items-center gap-3">
                 <button
@@ -421,7 +455,6 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
                   )}
                 </button>
 
-                {/* Volume Slider */}
                 <input
                   type="range"
                   min={0}
@@ -434,7 +467,6 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
                 />
               </div>
 
-              {/* Custom Track Picker Button */}
               <div>
                 <button
                   onClick={() => fileInputRef.current?.click()}
