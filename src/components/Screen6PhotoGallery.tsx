@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Maximize2, X, Sparkles, ArrowRight, Heart } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Sparkles, ArrowRight, Heart } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
 import type { GalleryPhoto } from '../config/birthday';
 import { LotusBloom } from './LotusBloom';
@@ -14,24 +14,37 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [viewedIndices, setViewedIndices] = useState<Set<number>>(() => new Set([0]));
   const [bloomReady, setBloomReady] = useState<boolean>(false);
+  const [skipBloom, setSkipBloom] = useState<boolean>(false);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
+  const [showSelectHeart, setShowSelectHeart] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
+  const heartTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      if (heartTimerRef.current) clearTimeout(heartTimerRef.current);
+    };
   }, []);
+
+  const triggerHeartHint = () => {
+    setShowSelectHeart(true);
+    if (heartTimerRef.current) clearTimeout(heartTimerRef.current);
+    heartTimerRef.current = window.setTimeout(() => setShowSelectHeart(false), 1100);
+  };
 
   const selectIndex = useCallback(
     (nextIdx: number) => {
       const normalized = ((nextIdx % photos.length) + photos.length) % photos.length;
       setCurrentIndex(normalized);
+      triggerHeartHint();
       setViewedIndices((prev) => {
         if (prev.has(normalized)) return prev;
         const copy = new Set(prev);
@@ -50,7 +63,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
     selectIndex(currentIndex - 1);
   }, [currentIndex, selectIndex]);
 
-  // Keyboard support: Escape closes viewer; ArrowLeft/ArrowRight navigates
+  // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -65,7 +78,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [nextPhoto, prevPhoto]);
 
-  // Subtle zero-rerender 3D tilt on desktop stage
+  // Zero-rerender desktop mouse-follow parallax
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -77,7 +90,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
         if (stageRef.current) {
-          stageRef.current.style.transform = `rotateX(${(-ny * 3).toFixed(2)}deg) rotateY(${(nx * 4).toFixed(2)}deg)`;
+          stageRef.current.style.transform = `rotateX(${(-ny * 2.5).toFixed(2)}deg) rotateY(${(nx * 3.5).toFixed(2)}deg)`;
         }
       });
     };
@@ -117,26 +130,52 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
       className="relative min-h-[100dvh] w-full flex flex-col items-center justify-center px-3 sm:px-6 py-8 text-center overflow-hidden"
       style={{ perspective: 1200 }}
     >
-      {/* Subtle Light Rays & Midnight Navy Atmosphere */}
+      {/* Subtle Light Sweep Keyframe */}
+      <style>{`
+        @keyframes floatingPhotoSweep {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          50%, 100% { transform: translateX(240%) skewX(-18deg); }
+        }
+        .photo-light-sweep {
+          animation: floatingPhotoSweep 5.5s ease-in-out infinite;
+        }
+      `}</style>
+
+      {/* Atmospheric Midnight Navy & Rose-Gold Glow */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 70% 50% at 50% 30%, rgba(216, 177, 140, 0.12) 0%, rgba(232, 62, 145, 0.08) 45%, rgba(8, 14, 34, 0.55) 85%)',
+            'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(216, 177, 140, 0.12) 0%, rgba(232, 62, 145, 0.08) 45%, rgba(8, 14, 34, 0.62) 85%)',
         }}
       />
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        transition={{ duration: reducedMotion ? 0.2 : 0.7, ease: [0.16, 1, 0.3, 1] }}
+        exit={{ opacity: 0, y: -18 }}
+        transition={{ duration: reducedMotion ? 0.2 : 0.65, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 max-w-5xl w-full flex flex-col items-center"
       >
-        {/* Memory Counter Badge */}
-        <div className="mb-1.5 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#101C3C]/85 border border-[#D8B18C]/45 text-[11px] font-semibold tracking-[0.2em] text-[#D8B18C] uppercase">
-          <Sparkles className="w-3.5 h-3.5 text-[#E83E91]" />
-          <span>{memoryLabel}</span>
+        {/* Top Header + Skip Bloom Option */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-1.5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#101C3C]/75 border border-[#D8B18C]/40 text-[11px] font-semibold tracking-[0.2em] text-[#D8B18C] uppercase">
+            <Sparkles className="w-3.5 h-3.5 text-[#E83E91]" />
+            <span>{memoryLabel}</span>
+          </div>
+
+          {!bloomReady && (
+            <button
+              type="button"
+              onClick={() => {
+                setSkipBloom(true);
+                setBloomReady(true);
+              }}
+              className="px-3.5 py-1 rounded-full bg-[#51233F]/75 hover:bg-[#E83E91]/40 border border-[#D8B18C]/45 text-[11px] font-semibold tracking-wider text-[#FFF4F7] uppercase transition-all cursor-pointer"
+            >
+              Skip Bloom ✨
+            </button>
+          )}
         </div>
 
         <h2 className="font-cursive text-4xl sm:text-5xl text-neon-pink font-normal mb-0.5">
@@ -146,7 +185,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
           {birthdayConfig.gallery.subtitle}
         </p>
 
-        {/* MAIN STAGE: Emerging Photograph Floating Above the Blooming Lotus */}
+        {/* CENTERPIECE STAGE: Borderless Memories Floating Over the Wide-Open Blooming Lotus */}
         <div
           ref={stageRef}
           onTouchStart={handleTouchStart}
@@ -154,168 +193,183 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
           className="relative w-full flex flex-col items-center justify-center transition-transform duration-200 ease-out"
           style={{ transformStyle: 'preserve-3d' }}
         >
-          {/* Photo Row: Floating Side Memories (Desktop/Tablet) + Main Emerging Photo */}
-          <div className="relative w-full flex items-center justify-center z-20">
-            {/* Left Floating Orbit Frame */}
+          {/* Floating Memories Row */}
+          <div className="relative w-full flex items-center justify-center z-20 min-h-[270px] sm:min-h-[340px]">
+            {/* Left Floating Borderless Memory Preview (Desktop/Tablet) */}
             {bloomReady && (
               <motion.button
                 type="button"
                 onClick={() => selectIndex(prevIdx)}
-                initial={{ opacity: 0, x: 30, scale: 0.75 }}
-                animate={{ opacity: 0.78, x: 0, scale: 0.88 }}
-                whileHover={{ opacity: 1, y: -6, scale: 0.93 }}
-                className="hidden md:flex flex-col items-center p-2.5 rounded-2xl bg-[#101C3C]/70 border border-[#D8B18C]/40 shadow-lg cursor-pointer mr-5 shrink-0"
-                style={{ transform: 'translateZ(-30px) rotateY(14deg)' }}
-                aria-label={`View ${photos[prevIdx].caption}`}
+                initial={{ opacity: 0, x: 40, scale: 0.7 }}
+                animate={{ opacity: 0.75, x: 0, scale: 0.88 }}
+                whileHover={{ opacity: 1, y: -8, scale: 0.95 }}
+                className="hidden md:flex flex-col items-center cursor-pointer mr-6 shrink-0 focus:outline-none"
+                style={{ transform: 'translateZ(-40px) rotateY(12deg)' }}
+                aria-label={`Select ${photos[prevIdx].caption}`}
               >
-                <div className="w-32 h-42 rounded-xl overflow-hidden bg-[#080E22]/90 flex items-center justify-center">
-                  <img
-                    src={photos[prevIdx].url}
-                    alt={photos[prevIdx].caption}
-                    loading="lazy"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <span className="mt-1.5 text-[10px] text-[#D8B18C] tracking-wider">
+                <img
+                  src={photos[prevIdx].url}
+                  alt={photos[prevIdx].caption}
+                  loading="lazy"
+                  className="w-28 lg:w-36 h-36 lg:h-44 object-contain rounded-xl drop-shadow-[0_14px_26px_rgba(8,14,34,0.85)]"
+                />
+                <span className="mt-1.5 text-[10px] text-[#D8B18C]/85 tracking-widest uppercase">
                   {String(prevIdx + 1).padStart(2, '0')}
                 </span>
               </motion.button>
             )}
 
-            {/* CENTRAL EMERGING PHOTOGRAPH (Visual Focus Above the Lotus) */}
+            {/* CENTRAL BORDERLESS EMERGING PHOTOGRAPH */}
             <motion.div
-              initial={{ opacity: 0, y: reducedMotion ? 0 : 75, scale: reducedMotion ? 1 : 0.65 }}
+              initial={{ opacity: 0, y: reducedMotion ? 0 : 85, scale: reducedMotion ? 1 : 0.58 }}
               animate={
                 bloomReady
                   ? { opacity: 1, y: 0, scale: 1 }
-                  : { opacity: 0, y: 75, scale: 0.65 }
+                  : { opacity: 0, y: 85, scale: 0.58 }
               }
-              transition={{ duration: reducedMotion ? 0.2 : 0.9, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-[340px] sm:max-w-[400px] z-30"
+              transition={{ duration: reducedMotion ? 0.2 : 0.85, ease: [0.16, 1, 0.3, 1] }}
+              className="relative flex flex-col items-center justify-center z-30 max-w-[82vw] sm:max-w-[380px]"
             >
               <motion.div
-                animate={reducedMotion ? undefined : { y: [-4, 4, -4] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative p-3 sm:p-4 pb-4 rounded-3xl glass-panel-glow border border-[#D8B18C]/55 shadow-[0_24px_60px_rgba(8,14,34,0.85),0_0_38px_rgba(232,62,145,0.22)]"
+                animate={reducedMotion ? undefined : { y: [-5, 5, -5] }}
+                transition={{ duration: 4.6, repeat: Infinity, ease: 'easeInOut' }}
+                onClick={() => setLightboxOpen(true)}
+                className="relative group cursor-pointer flex items-center justify-center"
               >
-                {/* Uncropped Photo Container (object-contain) */}
-                <div
-                  className="relative w-full aspect-[4/3] sm:aspect-[3/4] max-h-[340px] sm:max-h-[380px] rounded-2xl overflow-hidden bg-[#080E22]/90 border border-[#D8B18C]/25 group cursor-pointer flex items-center justify-center"
-                  onClick={() => setLightboxOpen(true)}
-                >
+                {/* Delicate Golden Corner Hairline Accents (no heavy rectangular box) */}
+                <span className="pointer-events-none absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-[#D8B18C]/75 rounded-tl-md" />
+                <span className="pointer-events-none absolute -top-2 -right-2 w-4 h-4 border-t-2 border-r-2 border-[#D8B18C]/75 rounded-tr-md" />
+                <span className="pointer-events-none absolute -bottom-2 -left-2 w-4 h-4 border-b-2 border-l-2 border-[#D8B18C]/75 rounded-bl-md" />
+                <span className="pointer-events-none absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-[#D8B18C]/75 rounded-br-md" />
+
+                {/* Brief Glowing Rose-Gold Heart on Selection */}
+                <AnimatePresence>
+                  {showSelectHeart && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.6, y: 8 }}
+                      animate={{ opacity: 1, scale: 1.15, y: -12 }}
+                      exit={{ opacity: 0, y: -26 }}
+                      transition={{ duration: 0.8 }}
+                      className="absolute -top-4 right-2 z-30 pointer-events-none"
+                    >
+                      <Heart className="w-5 h-5 text-[#D8B18C] fill-[#E83E91] drop-shadow-[0_0_10px_rgba(232,62,145,0.85)]" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="relative overflow-hidden rounded-2xl">
+                  {!reducedMotion && (
+                    <div className="photo-light-sweep pointer-events-none absolute inset-y-0 w-20 bg-gradient-to-r from-transparent via-white/20 to-transparent z-10" />
+                  )}
+
                   <AnimatePresence mode="wait">
                     <motion.img
                       key={currentPhoto.id}
                       src={currentPhoto.url}
                       alt={currentPhoto.caption}
-                      initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.94 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.96 }}
+                      initial={{
+                        opacity: 0,
+                        scale: reducedMotion ? 1 : 0.92,
+                        rotateY: reducedMotion ? 0 : 10,
+                      }}
+                      animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+                      exit={{
+                        opacity: 0,
+                        scale: reducedMotion ? 1 : 0.95,
+                        rotateY: reducedMotion ? 0 : -10,
+                      }}
                       transition={{ duration: reducedMotion ? 0.15 : 0.45 }}
-                      className="w-full h-full object-contain"
+                      className="max-h-[42vh] sm:max-h-[46vh] w-auto max-w-full object-contain rounded-2xl"
+                      style={{
+                        filter:
+                          'drop-shadow(0 18px 36px rgba(8, 14, 34, 0.85)) drop-shadow(0 0 22px rgba(245, 166, 200, 0.25))',
+                      }}
                       loading="lazy"
                     />
                   </AnimatePresence>
-
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setLightboxOpen(true);
-                    }}
-                    className="absolute top-2.5 right-2.5 p-2 rounded-full bg-[#080E22]/80 backdrop-blur-md text-[#FFF4F7] border border-[#D8B18C]/45 transition-all opacity-90 hover:opacity-100 cursor-pointer"
-                    title="Full-screen photo viewer"
-                    aria-label="Open full-screen photo viewer"
-                  >
-                    <Maximize2 className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Caption Below Selected Photo */}
-                <div className="mt-3 flex items-center justify-between gap-2 px-1">
-                  <p className="font-handwriting text-xl sm:text-2xl text-[#FFF4F7] truncate">
-                    {currentPhoto.caption}
-                  </p>
-                  <Heart
-                    className="w-4 h-4 text-[#D8B18C] fill-[#E83E91] shrink-0"
-                    style={{ filter: 'drop-shadow(0 0 8px rgba(216, 177, 140, 0.7))' }}
-                  />
                 </div>
               </motion.div>
 
-              {/* Tap-friendly Previous / Next Navigation */}
-              <button
-                type="button"
-                onClick={prevPhoto}
-                className="absolute -left-2 sm:-left-5 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-[#101C3C]/90 backdrop-blur-md border border-[#D8B18C]/50 text-[#FFF4F7] flex items-center justify-center hover:bg-[#51233F]/80 transition-all shadow-lg cursor-pointer touch-manipulation"
-                aria-label="Previous Memory"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={nextPhoto}
-                className="absolute -right-2 sm:-right-5 top-1/2 -translate-y-1/2 z-40 w-11 h-11 rounded-full bg-[#101C3C]/90 backdrop-blur-md border border-[#D8B18C]/50 text-[#FFF4F7] flex items-center justify-center hover:bg-[#51233F]/80 transition-all shadow-lg cursor-pointer touch-manipulation"
-                aria-label="Next Memory"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
+              {/* Floating Caption Directly Below Photo */}
+              <div className="mt-3 flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-[#080E22]/55 backdrop-blur-sm border border-[#D8B18C]/25">
+                <p className="font-handwriting text-xl sm:text-2xl text-[#FFF4F7]">
+                  {currentPhoto.caption}
+                </p>
+                <Heart className="w-3.5 h-3.5 text-[#D8B18C] fill-[#E83E91] shrink-0" />
+              </div>
             </motion.div>
 
-            {/* Right Floating Orbit Frame */}
+            {/* Right Floating Borderless Memory Preview (Desktop/Tablet) */}
             {bloomReady && (
               <motion.button
                 type="button"
                 onClick={() => selectIndex(nextIdx)}
-                initial={{ opacity: 0, x: -30, scale: 0.75 }}
-                animate={{ opacity: 0.78, x: 0, scale: 0.88 }}
-                whileHover={{ opacity: 1, y: -6, scale: 0.93 }}
-                className="hidden md:flex flex-col items-center p-2.5 rounded-2xl bg-[#101C3C]/70 border border-[#D8B18C]/40 shadow-lg cursor-pointer ml-5 shrink-0"
-                style={{ transform: 'translateZ(-30px) rotateY(-14deg)' }}
-                aria-label={`View ${photos[nextIdx].caption}`}
+                initial={{ opacity: 0, x: -40, scale: 0.7 }}
+                animate={{ opacity: 0.75, x: 0, scale: 0.88 }}
+                whileHover={{ opacity: 1, y: -8, scale: 0.95 }}
+                className="hidden md:flex flex-col items-center cursor-pointer ml-6 shrink-0 focus:outline-none"
+                style={{ transform: 'translateZ(-40px) rotateY(-12deg)' }}
+                aria-label={`Select ${photos[nextIdx].caption}`}
               >
-                <div className="w-32 h-42 rounded-xl overflow-hidden bg-[#080E22]/90 flex items-center justify-center">
-                  <img
-                    src={photos[nextIdx].url}
-                    alt={photos[nextIdx].caption}
-                    loading="lazy"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <span className="mt-1.5 text-[10px] text-[#D8B18C] tracking-wider">
+                <img
+                  src={photos[nextIdx].url}
+                  alt={photos[nextIdx].caption}
+                  loading="lazy"
+                  className="w-28 lg:w-36 h-36 lg:h-44 object-contain rounded-xl drop-shadow-[0_14px_26px_rgba(8,14,34,0.85)]"
+                />
+                <span className="mt-1.5 text-[10px] text-[#D8B18C]/85 tracking-widest uppercase">
                   {String(nextIdx + 1).padStart(2, '0')}
                 </span>
               </motion.button>
             )}
           </div>
 
-          {/* THE BLOOMING 3D LOTUS BELOW THE EMERGING PHOTOGRAPH */}
-          <div className="-mt-6 sm:-mt-8 z-10 flex justify-center w-full">
-            <LotusBloom onBloomReady={() => setBloomReady(true)} />
+          {/* LARGE WIDE-OPEN BLOOMING LOTUS (Centerpiece Base) */}
+          <div className="-mt-12 sm:-mt-16 z-10 flex justify-center w-full pointer-events-none">
+            <LotusBloom skipBloom={skipBloom} onBloomReady={() => setBloomReady(true)} />
           </div>
         </div>
 
-        {/* 9 Memory Navigation Dots */}
-        <div className="flex justify-center items-center gap-2 mt-2 mb-4 flex-wrap max-w-md">
-          {photos.map((p, idx) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => selectIndex(idx)}
-              className={`transition-all duration-300 rounded-full cursor-pointer touch-manipulation ${
-                idx === currentIndex
-                  ? 'w-7 h-2.5 bg-[#E83E91] shadow-[0_0_12px_rgba(232,62,145,0.8)]'
-                  : viewedIndices.has(idx)
-                  ? 'w-2.5 h-2.5 bg-[#D8B18C]/80 hover:bg-[#D8B18C]'
-                  : 'w-2.5 h-2.5 bg-white/30 hover:bg-white/55'
-              }`}
-              aria-label={`Select Memory ${idx + 1}`}
-            />
-          ))}
+        {/* Tap-Friendly Previous / Dots / Next Controls */}
+        <div className="mt-2 mb-4 flex items-center justify-center gap-3 flex-wrap">
+          <button
+            type="button"
+            onClick={prevPhoto}
+            className="w-11 h-11 rounded-full bg-[#101C3C]/85 border border-[#D8B18C]/50 text-[#FFF4F7] flex items-center justify-center hover:bg-[#51233F]/80 transition-all shadow-lg cursor-pointer touch-manipulation"
+            aria-label="Previous Memory"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
+          <div className="flex justify-center items-center gap-2 px-2">
+            {photos.map((p, idx) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => selectIndex(idx)}
+                className={`transition-all duration-300 rounded-full cursor-pointer touch-manipulation ${
+                  idx === currentIndex
+                    ? 'w-7 h-2.5 bg-[#E83E91] shadow-[0_0_12px_rgba(232,62,145,0.8)]'
+                    : viewedIndices.has(idx)
+                    ? 'w-2.5 h-2.5 bg-[#D8B18C]/80 hover:bg-[#D8B18C]'
+                    : 'w-2.5 h-2.5 bg-white/30 hover:bg-white/55'
+                }`}
+                aria-label={`Select Memory ${idx + 1}`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={nextPhoto}
+            className="w-11 h-11 rounded-full bg-[#101C3C]/85 border border-[#D8B18C]/50 text-[#FFF4F7] flex items-center justify-center hover:bg-[#51233F]/80 transition-all shadow-lg cursor-pointer touch-manipulation"
+            aria-label="Next Memory"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
 
-        {/* Final Messages after all 9 memories have been explored */}
+        {/* Final Messages after exploring all 9 memories */}
         <AnimatePresence>
           {hasViewedAll && (
             <motion.div
@@ -346,7 +400,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
         </motion.button>
       </motion.div>
 
-      {/* Full-Screen Photo Viewer */}
+      {/* Borderless Full-Screen Photo Viewer */}
       <AnimatePresence>
         {lightboxOpen && (
           <motion.div
@@ -356,7 +410,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
             onClick={() => setLightboxOpen(false)}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="fixed inset-0 z-[120] bg-[#080E22]/95 backdrop-blur-xl flex flex-col items-center justify-center p-4"
+            className="fixed inset-0 z-[120] bg-[#080E22]/94 backdrop-blur-xl flex flex-col items-center justify-center p-4"
           >
             <div
               className="absolute top-4 inset-x-4 flex items-center justify-between z-[130]"
@@ -396,12 +450,16 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ duration: 0.25 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-3xl max-h-[82vh] w-full flex flex-col items-center"
+              className="relative max-w-4xl max-h-[82vh] w-full flex flex-col items-center"
             >
               <img
                 src={currentPhoto.url}
                 alt={currentPhoto.caption}
-                className="max-h-[70vh] w-auto max-w-full rounded-2xl object-contain border border-[#D8B18C]/40 shadow-2xl"
+                className="max-h-[72vh] w-auto max-w-full rounded-2xl object-contain"
+                style={{
+                  filter:
+                    'drop-shadow(0 20px 45px rgba(8, 14, 34, 0.9)) drop-shadow(0 0 24px rgba(216, 177, 140, 0.28))',
+                }}
               />
               <p className="font-handwriting text-2xl sm:text-3xl text-[#F5A6C8] mt-4 text-center">
                 {currentPhoto.caption}

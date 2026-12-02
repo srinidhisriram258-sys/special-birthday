@@ -2,27 +2,39 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
 interface LotusBloomProps {
+  skipBloom?: boolean;
   onBloomReady?: () => void;
 }
 
+// Wide-spreading outer petals (fanning out nearly horizontal at ±82°!)
 const OUTER_PETALS = [
-  { id: 'o-l3', rotate: -66, scale: 0.88, delay: 1.15 },
-  { id: 'o-r3', rotate: 66, scale: 0.88, delay: 1.15 },
-  { id: 'o-l2', rotate: -46, scale: 0.95, delay: 1.3 },
-  { id: 'o-r2', rotate: 46, scale: 0.95, delay: 1.3 },
-  { id: 'o-l1', rotate: -26, scale: 1.0, delay: 1.45 },
-  { id: 'o-r1', rotate: 26, scale: 1.0, delay: 1.45 },
+  { id: 'o-l4', rotate: -82, scaleX: 1.05, scaleY: 0.92, delay: 0.95 },
+  { id: 'o-r4', rotate: 82, scaleX: 1.05, scaleY: 0.92, delay: 0.95 },
+  { id: 'o-l3', rotate: -64, scaleX: 1.08, scaleY: 0.98, delay: 1.1 },
+  { id: 'o-r3', rotate: 64, scaleX: 1.08, scaleY: 0.98, delay: 1.1 },
+  { id: 'o-l2', rotate: -45, scaleX: 1.05, scaleY: 1.02, delay: 1.25 },
+  { id: 'o-r2', rotate: 45, scaleX: 1.05, scaleY: 1.02, delay: 1.25 },
 ];
 
+// Middle spreading petals
+const MIDDLE_PETALS = [
+  { id: 'm-l2', rotate: -34, scaleX: 1.0, scaleY: 0.96, delay: 1.4 },
+  { id: 'm-r2', rotate: 34, scaleX: 1.0, scaleY: 0.96, delay: 1.4 },
+  { id: 'm-l1', rotate: -18, scaleX: 0.98, scaleY: 1.0, delay: 1.55 },
+  { id: 'm-r1', rotate: 18, scaleX: 0.98, scaleY: 1.0, delay: 1.55 },
+];
+
+// Inner luminous petals & center crown
 const INNER_PETALS = [
-  { id: 'i-l2', rotate: -34, scale: 0.82, delay: 1.65 },
-  { id: 'i-r2', rotate: 34, scale: 0.82, delay: 1.65 },
-  { id: 'i-l1', rotate: -15, scale: 0.9, delay: 1.8 },
-  { id: 'i-r1', rotate: 15, scale: 0.9, delay: 1.8 },
-  { id: 'i-c', rotate: 0, scale: 0.96, delay: 1.95 },
+  { id: 'i-l1', rotate: -12, scaleX: 0.85, scaleY: 0.86, delay: 1.7 },
+  { id: 'i-r1', rotate: 12, scaleX: 0.85, scaleY: 0.86, delay: 1.7 },
+  { id: 'i-c', rotate: 0, scaleX: 0.9, scaleY: 0.92, delay: 1.82 },
 ];
 
-export const LotusBloom: React.FC<LotusBloomProps> = ({ onBloomReady }) => {
+// Golden stamen rays at the center
+const STAMEN_ANGLES = [-28, -18, -9, 0, 9, 18, 28];
+
+export const LotusBloom: React.FC<LotusBloomProps> = ({ skipBloom = false, onBloomReady }) => {
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
 
   useEffect(() => {
@@ -33,204 +45,276 @@ export const LotusBloom: React.FC<LotusBloomProps> = ({ onBloomReady }) => {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  const instant = skipBloom || reducedMotion;
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       onBloomReady?.();
-    }, reducedMotion ? 100 : 1400);
+    }, instant ? 50 : 1850);
     return () => clearTimeout(timer);
-  }, [onBloomReady, reducedMotion]);
+  }, [instant, onBloomReady]);
 
   return (
     <div
-      className="relative w-full max-w-[360px] sm:max-w-[440px] h-[190px] sm:h-[225px] flex items-end justify-center pointer-events-none select-none overflow-visible"
+      className="relative w-[94vw] max-w-[640px] h-[230px] sm:h-[320px] md:h-[360px] flex items-end justify-center pointer-events-none select-none overflow-visible"
       aria-hidden="true"
     >
-      {/* Stage 4: Soft Golden Core Light Burst */}
+      {/* Stage 1 & 4: Soft Golden Center Light */}
       <motion.div
         initial={{ opacity: 0, scale: 0.4 }}
-        animate={{ opacity: [0.35, 0.75, 0.55], scale: [0.85, 1.15, 1] }}
+        animate={{ opacity: [0.45, 0.85, 0.6], scale: [0.9, 1.15, 1] }}
         transition={{
-          delay: reducedMotion ? 0 : 1.7,
-          duration: 3.2,
+          delay: instant ? 0 : 0.4,
+          duration: 3.8,
           repeat: reducedMotion ? 0 : Infinity,
           ease: 'easeInOut',
         }}
-        className="absolute bottom-6 w-44 h-44 sm:w-56 sm:h-56 rounded-full blur-2xl"
+        className="absolute bottom-8 w-56 h-56 sm:w-72 sm:h-72 rounded-full blur-2xl"
         style={{
           background:
-            'radial-gradient(circle, rgba(255,244,247,0.55) 0%, rgba(216,177,140,0.4) 38%, rgba(232,62,145,0.22) 68%, transparent 85%)',
+            'radial-gradient(circle, rgba(255,244,247,0.65) 0%, rgba(216,177,140,0.45) 35%, rgba(232,62,145,0.22) 65%, transparent 85%)',
         }}
       />
 
-      {/* Stage 1: Glowing Golden Circular Vine Arch (SVG path draw) */}
+      {/* Complete Large Lotus & Golden Ornamental Arch */}
       <svg
-        viewBox="0 0 360 210"
-        className="absolute inset-0 w-full h-full overflow-visible"
+        viewBox="0 0 520 310"
+        className="w-full h-full overflow-visible"
         style={{
           filter:
-            'drop-shadow(0 0 10px rgba(216, 177, 140, 0.75)) drop-shadow(0 0 22px rgba(245, 208, 97, 0.35))',
+            'drop-shadow(0 0 14px rgba(216, 177, 140, 0.55)) drop-shadow(0 0 28px rgba(232, 62, 145, 0.25))',
         }}
       >
         <defs>
-          <linearGradient id="vineGoldGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <linearGradient id="lotusVineGold" x1="0%" y1="100%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#9E7650" />
             <stop offset="45%" stopColor="#D8B18C" />
             <stop offset="75%" stopColor="#FFF4F7" />
             <stop offset="100%" stopColor="#D8B18C" />
           </linearGradient>
 
-          <linearGradient id="petalOuterGrad" x1="50%" y1="100%" x2="50%" y2="0%">
-            <stop offset="0%" stopColor="#51233F" stopOpacity="0.95" />
-            <stop offset="45%" stopColor="#E83E91" stopOpacity="0.82" />
-            <stop offset="85%" stopColor="#F5A6C8" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#FFF4F7" stopOpacity="0.98" />
+          <linearGradient id="lotusOuterPetal" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stopColor="#51233F" stopOpacity="0.9" />
+            <stop offset="38%" stopColor="#E83E91" stopOpacity="0.65" />
+            <stop offset="78%" stopColor="#F5A6C8" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#FFF4F7" stopOpacity="0.96" />
           </linearGradient>
 
-          <linearGradient id="petalInnerGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+          <linearGradient id="lotusMidPetal" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stopColor="#B72A70" stopOpacity="0.82" />
+            <stop offset="50%" stopColor="#F5A6C8" stopOpacity="0.78" />
+            <stop offset="92%" stopColor="#FFF4F7" stopOpacity="0.95" />
+          </linearGradient>
+
+          <linearGradient id="lotusInnerPetal" x1="50%" y1="100%" x2="50%" y2="0%">
             <stop offset="0%" stopColor="#D8B18C" stopOpacity="0.92" />
             <stop offset="45%" stopColor="#F5A6C8" stopOpacity="0.88" />
             <stop offset="100%" stopColor="#FFF4F7" stopOpacity="0.98" />
           </linearGradient>
 
-          <radialGradient id="lotusCoreGlow" cx="50%" cy="60%" r="55%">
+          <radialGradient id="lotusGoldenCenter" cx="50%" cy="65%" r="55%">
             <stop offset="0%" stopColor="#FFF4F7" />
-            <stop offset="50%" stopColor="#F5D061" stopOpacity="0.85" />
+            <stop offset="45%" stopColor="#F5D061" stopOpacity="0.95" />
             <stop offset="100%" stopColor="#E83E91" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Left & Right Golden Vine Arches */}
+        {/* STAGE 1: Fine Golden Ornamental Vines & Flourishes */}
         <motion.path
-          d="M 28 196 C 18 110, 74 28, 180 22"
+          d="M 38 286 C 24 162, 108 32, 260 22"
           fill="none"
-          stroke="url(#vineGoldGrad)"
-          strokeWidth="2.4"
+          stroke="url(#lotusVineGold)"
+          strokeWidth="2.6"
           strokeLinecap="round"
-          initial={{ pathLength: reducedMotion ? 1 : 0, opacity: reducedMotion ? 0.85 : 0 }}
-          animate={{ pathLength: 1, opacity: 0.88 }}
-          transition={{ duration: 1.1, ease: 'easeOut' }}
+          initial={{ pathLength: instant ? 1 : 0, opacity: instant ? 0.85 : 0 }}
+          animate={{ pathLength: 1, opacity: 0.85 }}
+          transition={{ duration: instant ? 0.1 : 0.9, ease: 'easeOut' }}
         />
         <motion.path
-          d="M 332 196 C 342 110, 286 28, 180 22"
+          d="M 482 286 C 496 162, 412 32, 260 22"
           fill="none"
-          stroke="url(#vineGoldGrad)"
-          strokeWidth="2.4"
+          stroke="url(#lotusVineGold)"
+          strokeWidth="2.6"
           strokeLinecap="round"
-          initial={{ pathLength: reducedMotion ? 1 : 0, opacity: reducedMotion ? 0.85 : 0 }}
-          animate={{ pathLength: 1, opacity: 0.88 }}
-          transition={{ duration: 1.1, ease: 'easeOut' }}
+          initial={{ pathLength: instant ? 1 : 0, opacity: instant ? 0.85 : 0 }}
+          animate={{ pathLength: 1, opacity: 0.85 }}
+          transition={{ duration: instant ? 0.1 : 0.9, ease: 'easeOut' }}
         />
-        {/* Delicate Secondary Vine Flourishes */}
+        {/* Decorative Ornamental Flourishes */}
         <motion.path
-          d="M 48 190 C 44 128, 86 58, 152 36"
+          d="M 66 280 C 62 182, 126 74, 224 42"
           fill="none"
-          stroke="url(#vineGoldGrad)"
-          strokeWidth="1.2"
+          stroke="url(#lotusVineGold)"
+          strokeWidth="1.3"
           strokeLinecap="round"
-          initial={{ pathLength: reducedMotion ? 1 : 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 0.55 }}
-          transition={{ delay: 0.25, duration: 1.0, ease: 'easeOut' }}
+          initial={{ pathLength: instant ? 1 : 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 0.5 }}
+          transition={{ delay: instant ? 0 : 0.2, duration: instant ? 0.1 : 0.8 }}
         />
         <motion.path
-          d="M 312 190 C 316 128, 274 58, 208 36"
+          d="M 454 280 C 458 182, 394 74, 296 42"
           fill="none"
-          stroke="url(#vineGoldGrad)"
-          strokeWidth="1.2"
+          stroke="url(#lotusVineGold)"
+          strokeWidth="1.3"
           strokeLinecap="round"
-          initial={{ pathLength: reducedMotion ? 1 : 0, opacity: 0 }}
-          animate={{ pathLength: 1, opacity: 0.55 }}
-          transition={{ delay: 0.25, duration: 1.0, ease: 'easeOut' }}
+          initial={{ pathLength: instant ? 1 : 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 0.5 }}
+          transition={{ delay: instant ? 0 : 0.2, duration: instant ? 0.1 : 0.8 }}
         />
 
-        {/* Stage 2: Stem & Leaves */}
+        {/* STAGE 2: Stem & Leaves */}
         <motion.g
-          initial={{ opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 18 }}
+          initial={{ opacity: instant ? 1 : 0, y: instant ? 0 : 22 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: reducedMotion ? 0 : 0.45, duration: 0.7 }}
+          transition={{ delay: instant ? 0 : 0.45, duration: instant ? 0.1 : 0.6 }}
         >
-          <path d="M 180 184 L 180 212" stroke="#D8B18C" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M 260 264 L 260 306" stroke="#D8B18C" strokeWidth="4" strokeLinecap="round" />
           <path
-            d="M 180 192 C 148 190, 128 180, 118 168 C 138 170, 162 178, 180 186 Z"
+            d="M 260 272 C 216 272, 184 260, 166 244 C 198 248, 232 256, 260 266 Z"
             fill="rgba(81, 35, 63, 0.85)"
             stroke="#D8B18C"
-            strokeWidth="1"
+            strokeWidth="1.2"
           />
           <path
-            d="M 180 192 C 212 190, 232 180, 242 168 C 222 170, 198 178, 180 186 Z"
+            d="M 260 272 C 304 272, 336 260, 354 244 C 322 248, 288 256, 260 266 Z"
             fill="rgba(81, 35, 63, 0.85)"
             stroke="#D8B18C"
-            strokeWidth="1"
+            strokeWidth="1.2"
           />
         </motion.g>
 
-        {/* Stage 3 & 4: Layered 3D Lotus Petals with Subtle Breathing */}
+        {/* STAGE 3: FULL SYMMETRICAL LOTUS BLOOM */}
         <motion.g
           animate={reducedMotion ? undefined : { scale: [1, 1.022, 1] }}
-          transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ transformOrigin: '180px 182px' }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '260px 262px' }}
         >
-          {/* Outer Spreading Petals */}
+          {/* Layer 1: Wide-Spreading Outer Petals */}
           {OUTER_PETALS.map((p) => (
             <motion.g
               key={p.id}
               initial={{
-                rotate: reducedMotion ? p.rotate : 0,
-                scale: reducedMotion ? p.scale : 0.35,
-                opacity: reducedMotion ? 0.92 : 0,
+                rotate: instant ? p.rotate : 0,
+                scaleX: instant ? p.scaleX : 0.5,
+                scaleY: instant ? p.scaleY : 0.45,
+                opacity: instant ? 0.92 : 0,
               }}
-              animate={{ rotate: p.rotate, scale: p.scale, opacity: 0.94 }}
+              animate={{
+                rotate: p.rotate,
+                scaleX: p.scaleX,
+                scaleY: p.scaleY,
+                opacity: 0.94,
+              }}
               transition={{
-                delay: reducedMotion ? 0 : p.delay,
-                duration: 1.05,
+                delay: instant ? 0 : p.delay,
+                duration: instant ? 0.15 : 1.05,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              style={{ transformOrigin: '180px 182px' }}
+              style={{ transformOrigin: '260px 262px' }}
             >
               <path
-                d="M 180 182 C 150 144, 150 96, 180 62 C 210 96, 210 144, 180 182 Z"
-                fill="url(#petalOuterGrad)"
+                d="M 260 262 C 212 212, 212 132, 260 76 C 308 132, 308 212, 260 262 Z"
+                fill="url(#lotusOuterPetal)"
                 stroke="#D8B18C"
-                strokeWidth="1.25"
+                strokeWidth="1.5"
+              />
+              {/* Delicate central petal vein */}
+              <path
+                d="M 260 250 L 260 95"
+                stroke="#FFF4F7"
+                strokeOpacity="0.28"
+                strokeWidth="1"
               />
             </motion.g>
           ))}
 
-          {/* Inner Luminous Petals */}
+          {/* Layer 2: Middle Spreading Petals */}
+          {MIDDLE_PETALS.map((p) => (
+            <motion.g
+              key={p.id}
+              initial={{
+                rotate: instant ? p.rotate : 0,
+                scaleX: instant ? p.scaleX : 0.5,
+                scaleY: instant ? p.scaleY : 0.5,
+                opacity: instant ? 0.94 : 0,
+              }}
+              animate={{
+                rotate: p.rotate,
+                scaleX: p.scaleX,
+                scaleY: p.scaleY,
+                opacity: 0.95,
+              }}
+              transition={{
+                delay: instant ? 0 : p.delay,
+                duration: instant ? 0.15 : 0.95,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              style={{ transformOrigin: '260px 262px' }}
+            >
+              <path
+                d="M 260 262 C 218 214, 220 138, 260 88 C 300 138, 302 214, 260 262 Z"
+                fill="url(#lotusMidPetal)"
+                stroke="#FFF4F7"
+                strokeOpacity="0.7"
+                strokeWidth="1.3"
+              />
+            </motion.g>
+          ))}
+
+          {/* Layer 3: Inner Luminous Petals */}
           {INNER_PETALS.map((p) => (
             <motion.g
               key={p.id}
               initial={{
-                rotate: reducedMotion ? p.rotate : 0,
-                scale: reducedMotion ? p.scale : 0.45,
-                opacity: reducedMotion ? 0.96 : 0,
+                rotate: instant ? p.rotate : 0,
+                scaleX: instant ? p.scaleX : 0.55,
+                scaleY: instant ? p.scaleY : 0.55,
+                opacity: instant ? 0.96 : 0,
               }}
-              animate={{ rotate: p.rotate, scale: p.scale, opacity: 0.96 }}
+              animate={{
+                rotate: p.rotate,
+                scaleX: p.scaleX,
+                scaleY: p.scaleY,
+                opacity: 0.96,
+              }}
               transition={{
-                delay: reducedMotion ? 0 : p.delay,
-                duration: 0.95,
+                delay: instant ? 0 : p.delay,
+                duration: instant ? 0.15 : 0.85,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              style={{ transformOrigin: '180px 182px' }}
+              style={{ transformOrigin: '260px 262px' }}
             >
               <path
-                d="M 180 182 C 156 146, 158 104, 180 74 C 202 104, 204 146, 180 182 Z"
-                fill="url(#petalInnerGrad)"
+                d="M 260 262 C 226 218, 228 150, 260 104 C 292 150, 294 218, 260 262 Z"
+                fill="url(#lotusInnerPetal)"
                 stroke="#FFF4F7"
-                strokeWidth="1.1"
+                strokeWidth="1.2"
               />
             </motion.g>
           ))}
 
-          {/* Golden Core Glow */}
-          <motion.circle
-            cx="180"
-            cy="148"
-            r="26"
-            fill="url(#lotusCoreGlow)"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.9 }}
-            transition={{ delay: reducedMotion ? 0 : 1.5, duration: 0.8 }}
-          />
+          {/* Luminous Warm Golden Stamen Core */}
+          <motion.g
+            initial={{ opacity: instant ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: instant ? 0 : 1.5, duration: instant ? 0.1 : 0.8 }}
+          >
+            <circle cx="260" cy="215" r="38" fill="url(#lotusGoldenCenter)" />
+            {STAMEN_ANGLES.map((ang) => (
+              <g key={ang} transform={`rotate(${ang} 260 250)`}>
+                <line
+                  x1="260"
+                  y1="246"
+                  x2="260"
+                  y2="188"
+                  stroke="#F5D061"
+                  strokeWidth="1.4"
+                  strokeOpacity="0.85"
+                />
+                <circle cx="260" cy="186" r="2.2" fill="#FFF4F7" />
+              </g>
+            ))}
+          </motion.g>
         </motion.g>
       </svg>
     </div>
