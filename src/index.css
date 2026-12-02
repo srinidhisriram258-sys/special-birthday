@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-royal-navy: #101C3C;
+    --color-midnight-navy: #080E22;
+    --color-fuchsia-pink: #E83E91;
+    --color-soft-rose: #F5A6C8;
+    --color-plum-burgundy: #51233F;
+    --color-champagne-gold: #D8B18C;
+    --color-soft-ivory: #FFF4F7;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #080E22;
+    color: #FFF4F7;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #D8B18C;
+    outline-offset: 2px;
+  }
+
+  /* Custom romantic scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(8, 14, 34, 0.85);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #E83E91, #D8B18C);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #F5A6C8;
+  }
+}
+
+/* Custom Fonts */
+.font-cursive {
+  font-family: 'Great Vibes', cursive;
+}
+
+.font-handwriting {
+  font-family: 'Dancing Script', cursive;
+}
+
+.font-serif-title {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-royal {
+  font-family: 'Cinzel', serif;
+}
+
+/* Advanced Glassmorphism — Saree-inspired Navy, Plum Burgundy & Champagne Rose Gold */
+.glass-panel {
+  background: linear-gradient(135deg, rgba(16, 28, 60, 0.42) 0%, rgba(8, 14, 34, 0.56) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(216, 177, 140, 0.32);
+  box-shadow: 0 18px 45px rgba(8, 14, 34, 0.52),
+              0 0 28px rgba(232, 62, 145, 0.12),
+              inset 0 1px 1px rgba(255, 244, 247, 0.22);
+}
+
+.glass-panel-glow {
+  background: linear-gradient(145deg, rgba(81, 35, 63, 0.40) 0%, rgba(16, 28, 60, 0.46) 55%, rgba(8, 14, 34, 0.56) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(216, 177, 140, 0.42);
+  box-shadow: 0 22px 54px rgba(8, 14, 34, 0.62),
+              0 0 36px rgba(232, 62, 145, 0.16),
+              inset 0 1px 1px rgba(255, 244, 247, 0.2),
+              inset 0 0 18px rgba(216, 177, 140, 0.08);
+}
+
+.glass-card-hover {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-card-hover:hover {
+  transform: translateY(-4px) scale(1.01);
+  border-color: rgba(216, 177, 140, 0.7);
+  box-shadow: 0 28px 65px rgba(8, 14, 34, 0.72),
+              0 0 42px rgba(232, 62, 145, 0.28),
+              inset 0 1px 2px rgba(255, 244, 247, 0.35);
+}
+
+/* Controlled Fuchsia & Rose-Gold Glow */
+.text-neon-pink {
+  color: #F5A6C8;
+  text-shadow: 0 0 10px rgba(232, 62, 145, 0.65),
+               0 0 24px rgba(232, 62, 145, 0.35);
+}
+
+.text-neon-gold {
+  color: #D8B18C;
+  text-shadow: 0 0 10px rgba(216, 177, 140, 0.65),
+               0 0 22px rgba(216, 177, 140, 0.35);
+}
+
+.text-glow-white {
+  color: #FFF4F7;
+  text-shadow: 0 0 12px rgba(255, 244, 247, 0.6),
+               0 0 24px rgba(245, 166, 200, 0.32);
+}
+
+/* Controlled Fuchsia & Plum CTA Buttons with Champagne Rose-Gold Rim */
+.btn-neon-pink {
+  background: linear-gradient(135deg, #E83E91 0%, #B72A70 55%, #51233F 100%);
+  border: 1px solid rgba(216, 177, 140, 0.42);
+  box-shadow: 0 0 22px rgba(232, 62, 145, 0.45),
+              0 8px 24px rgba(8, 14, 34, 0.5),
+              inset 0 1px 1px rgba(255, 244, 247, 0.38);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-neon-pink:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: rgba(216, 177, 140, 0.75);
+  box-shadow: 0 0 34px rgba(232, 62, 145, 0.7),
+              0 12px 28px rgba(8, 14, 34, 0.6),
+              inset 0 1px 2px rgba(255, 244, 247, 0.55);
+}
+.btn-neon-pink:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Animated Gradient Border */
+@keyframes rotateBorder {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.animated-border-wrap {
+  position: relative;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  padding: 1.5px;
+}
+.animated-border-wrap::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    transparent,
+    #ff2a8d 15%,
+    transparent 30%,
+    #a855f7 45%,
+    transparent 60%,
+    #ffd700 75%,
+    transparent 90%
+  );
+  animation: rotateBorder 6s linear infinite;
+}
+
+/* 3D Flapping Butterfly */
+@keyframes flapLeft {
+  0%, 100% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(70deg);
+  }
+}
+
+@keyframes flapRight {
+  0%, 100% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(-70deg);
+  }
+}
+
+.butterfly-wing-left {
+  transform-origin: right center;
+  animation: flapLeft 0.35s ease-in-out infinite;
+}
+
+.butterfly-wing-right {
+  transform-origin: left center;
+  animation: flapRight 0.35s ease-in-out infinite;
+}
+
+/* Gentle Float Keyframes */
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+.animate-float {
+  animation: gentleFloat 4s ease-in-out infinite;
+}
+
+/* Pulse Glow */
+@keyframes neonPulse {
+  0%, 100% {
+    opacity: 0.7;
+    filter: drop-shadow(0 0 15px rgba(255, 42, 141, 0.6));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 30px rgba(255, 42, 141, 1));
+  }
+}
+
+.animate-neon-pulse {
+  animation: neonPulse 2.5s ease-in-out infinite;
+}
