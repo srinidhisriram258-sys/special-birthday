@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { StarfieldCanvas } from './components/StarfieldCanvas';
 import { PhotoBackground } from './components/PhotoBackground';
@@ -13,9 +13,12 @@ import { Screen2Countdown } from './components/Screen2Countdown';
 import { Screen3Welcome } from './components/Screen3Welcome';
 import { Screen4MemoryGarden } from './components/Screen4MemoryGarden';
 import { Screen5SurpriseQuiz } from './components/Screen5SurpriseQuiz';
-import { Screen6PhotoGallery } from './components/Screen6PhotoGallery';
 import { Screen7GiftBox } from './components/Screen7GiftBox';
 import { Screen8LetterCelebration } from './components/Screen8LetterCelebration';
+
+const Screen6PhotoGallery = lazy(() =>
+  import('./components/Screen6PhotoGallery').then((m) => ({ default: m.Screen6PhotoGallery }))
+);
 
 export function App() {
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
@@ -104,7 +107,7 @@ export function App() {
               initial="initial"
               animate="animate"
               exit="exit"
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
               <LockScreen onUnlock={handleUnlock} onPinSuccess={handlePinSuccess} />
@@ -191,7 +194,15 @@ export function App() {
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
-              <Screen6PhotoGallery onContinue={handleNextScreen} />
+              <Suspense
+                fallback={
+                  <div className="min-h-[60vh] flex items-center justify-center text-sm text-[#D8B18C] tracking-widest uppercase">
+                    Entering Our Little Universe...
+                  </div>
+                }
+              >
+                <Screen6PhotoGallery onContinue={handleNextScreen} />
+              </Suspense>
             </motion.div>
           )}
 
