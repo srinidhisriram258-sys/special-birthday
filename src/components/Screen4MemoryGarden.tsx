@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Heart, ArrowRight, LockKeyholeOpen } from 'lucide-react';
+import { Sparkles, Heart, ArrowRight } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
 import { FloatingButterflies, ButterflySvg } from './FloatingButterflies';
 import type { ButterflyItem } from './FloatingButterflies';
 import { fireSparkleBurst, fireHeartConfetti } from '../utils/confetti';
 import { WhiteRabbit3D } from './WhiteRabbit3D';
-import { MemoriesGallery } from './MemoriesGallery';
 
 interface Screen4MemoryGardenProps {
   onContinue: () => void;
@@ -23,7 +22,6 @@ export const Screen4MemoryGarden: React.FC<Screen4MemoryGardenProps> = ({ onCont
   ]);
 
   const [unlockedIds, setUnlockedIds] = useState<number[]>([]);
-  const [isGalleryOpen, setIsGalleryOpen] = useState<boolean>(false);
 
   const handleCatchButterfly = (id: number) => {
     if (unlockedIds.includes(id)) return;
@@ -155,8 +153,8 @@ export const Screen4MemoryGarden: React.FC<Screen4MemoryGardenProps> = ({ onCont
           )}
         </div>
 
-        {/* Actions & Secret Memories Vault (only revealed after all 5 butterflies are caught) */}
-        <div className="flex flex-col items-center gap-3 w-full">
+        {/* Actions */}
+        <div className="flex flex-col sm:flex-row items-center gap-3">
           {!isAllUnlocked && (
             <button
               onClick={handleCatchNextAny}
@@ -168,58 +166,24 @@ export const Screen4MemoryGarden: React.FC<Screen4MemoryGardenProps> = ({ onCont
           )}
 
           {isAllUnlocked && (
-            <>
-              {/* Secret Memories Vault */}
-              <motion.button
-                type="button"
-                onClick={() => {
-                  fireSparkleBurst(0.5, 0.45);
-                  setIsGalleryOpen(true);
-                }}
-                initial={{ opacity: 0, y: 12, scale: 0.94 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                className="w-full max-w-sm p-4 rounded-2xl bg-gradient-to-br from-[#51233F]/75 via-[#101C3C]/75 to-[#080E22]/85 border border-[#D8B18C]/55 shadow-[0_12px_35px_rgba(8,14,34,0.65),0_0_25px_rgba(216,177,140,0.22)] flex items-center gap-3.5 text-left cursor-pointer group"
-              >
-                <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-[#D8B18C]/30 to-[#E83E91]/25 border border-[#D8B18C]/60 flex items-center justify-center shrink-0 group-hover:rotate-6 transition-transform">
-                  <LockKeyholeOpen className="w-5 h-5 text-[#D8B18C]" />
-                  <span className="absolute -bottom-1 -right-1 text-sm" aria-hidden="true">
-                    🧸
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-serif-title text-sm sm:text-base font-semibold text-[#FFF4F7] truncate">
-                    A Little Box Full of Memories ❤️
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-[#D8B18C]/90 font-light">
-                    Some moments deserve to be opened slowly...
-                  </p>
-                </div>
-              </motion.button>
-
-              <motion.button
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={() => {
-                  fireHeartConfetti();
-                  onContinue();
-                }}
-                className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full btn-neon-pink font-semibold text-xs sm:text-sm tracking-[0.15em] text-white shadow-xl"
-              >
-                <Heart className="w-4 h-4 text-white fill-white" />
-                <span>{birthdayConfig.memoryGarden.unlockedButtonText}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </motion.button>
-            </>
+            <motion.button
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => {
+                fireHeartConfetti();
+                onContinue();
+              }}
+              className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-full btn-neon-pink font-semibold text-xs sm:text-sm tracking-[0.15em] text-white shadow-xl animate-bounce [animation-duration:3s]"
+            >
+              <Heart className="w-4 h-4 text-white fill-white" />
+              <span>{birthdayConfig.memoryGarden.unlockedButtonText}</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </motion.button>
           )}
         </div>
       </motion.div>
-
-      {/* Expandable Dhanushri Memories Gallery Overlay */}
-      <MemoriesGallery isOpen={isGalleryOpen} onClose={() => setIsGalleryOpen(false)} />
     </div>
   );
 };

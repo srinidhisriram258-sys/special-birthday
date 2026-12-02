@@ -1,54 +1,57 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Maximize2, X, Upload, Sparkles, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, X, Sparkles, ArrowRight } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
 import type { GalleryPhoto } from '../config/birthday';
-import { fireSparkleBurst } from '../utils/confetti';
 
 interface Screen6PhotoGalleryProps {
   onContinue: () => void;
 }
 
 export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onContinue }) => {
-  const [photos, setPhotos] = useState<GalleryPhoto[]>(birthdayConfig.gallery.photos);
+  const photos = birthdayConfig.gallery.photos;
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
-  // Close lightbox on Escape key
+  const nextPhoto = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % photos.length);
+  }, [photos.length]);
+
+  const prevPhoto = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + photos.length) % photos.length);
+  }, [photos.length]);
+
+  // Keyboard support: Escape closes lightbox; ArrowLeft/ArrowRight navigates carousel
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxPhoto(null);
+      } else if (e.key === 'ArrowRight') {
+        nextPhoto();
+      } else if (e.key === 'ArrowLeft') {
+        prevPhoto();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [nextPhoto, prevPhoto]);
 
-  const nextPhoto = () => {
-    setCurrentIndex((prev) => (prev + 1) % photos.length);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0].clientX;
   };
 
-  const prevPhoto = () => {
-    setCurrentIndex((prev) => (prev - 1 + photos.length) % photos.length);
-  };
-
-  const handleCustomPhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    const newPhotos: GalleryPhoto[] = Array.from(files).map((file, idx) => ({
-      id: `custom-${Date.now()}-${idx}`,
-      url: URL.createObjectURL(file),
-      caption: file.name.replace(/\.[^/.]+$/, ''),
-      date: 'Special Memory',
-      location: 'Precious Moment',
-    }));
-
-    setPhotos((prev) => [...newPhotos, ...prev]);
-    setCurrentIndex(0);
-    fireSparkleBurst(0.5, 0.4);
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
+    if (Math.abs(deltaX) > 45) {
+      if (deltaX < 0) {
+        nextPhoto();
+      } else {
+        prevPhoto();
+      }
+    }
+    touchStartXRef.current = null;
   };
 
   const currentPhoto = photos[currentIndex];
@@ -80,11 +83,15 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
         </p>
 
         {/* Polaroid Card & Carousel Display */}
-        <div className="relative w-full max-w-md mx-auto mb-6">
-          <div className="relative p-4 sm:p-5 pb-6 rounded-3xl bg-white/10 backdrop-blur-2xl border border-pink-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_40px_rgba(255,42,141,0.2)]">
-            {/* Main Photo Area */}
+        <div
+          className="relative w-full max-w-md mx-auto mb-6"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          <div className="relative p-4 sm:p-5 pb-6 rounded-3xl glass-panel-glow border border-pink-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_40px_rgba(232,62,145,0.18)]">
+            {/* Main Photo Area — preserves original aspect ratio with object-contain */}
             <div
-              className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-black/60 border border-white/10 group cursor-pointer"
+              className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#080E22]/85 border border-white/10 group cursor-pointer flex items-center justify-center"
               onClick={() => setLightboxPhoto(currentPhoto)}
             >
               <AnimatePresence mode="wait">
@@ -92,70 +99,75 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
                   key={currentPhoto.id}
                   src={currentPhoto.url}
                   alt={currentPhoto.caption}
-                  initial={{ opacity: 0, scale: 1.05 }}
+                  initial={{ opacity: 0, scale: 1.03 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.5 }}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.45 }}
+                  className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
                   loading="lazy"
                 />
               </AnimatePresence>
 
               {/* Expand pill badge */}
               <button
+                type="button"
                 className="absolute top-3 right-3 p-2 rounded-full bg-black/60 backdrop-blur-md text-white/80 hover:text-white border border-white/20 transition-all opacity-0 group-hover:opacity-100"
                 title="Expand photo"
+                aria-label="Expand photo"
               >
                 <Maximize2 className="w-4 h-4" />
               </button>
 
-              {/* Date & location pill */}
+              {/* Counter pill */}
               <div className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-[11px] text-pink-200 border border-white/15">
-                {currentPhoto.date || 'Memory'} • {currentPhoto.location || 'Special Moment'}
+                {currentIndex + 1} / {photos.length}
               </div>
             </div>
 
             {/* Polaroid Handwritten Caption */}
             <div className="mt-4 text-center">
               <p className="font-handwriting text-xl sm:text-2xl text-pink-100 min-h-[32px]">
-                "{currentPhoto.caption}"
+                {currentPhoto.caption}
               </p>
             </div>
 
             {/* Navigation buttons */}
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 prevPhoto();
               }}
-              className="absolute -left-4 sm:-left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 backdrop-blur-md border border-pink-500/40 text-white flex items-center justify-center hover:bg-pink-600/40 transition-all shadow-lg"
+              className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#101C3C]/85 backdrop-blur-md border border-[#D8B18C]/45 text-white flex items-center justify-center hover:bg-pink-600/40 transition-all shadow-lg cursor-pointer"
               aria-label="Previous Photo"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
 
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 nextPhoto();
               }}
-              className="absolute -right-4 sm:-right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 backdrop-blur-md border border-pink-500/40 text-white flex items-center justify-center hover:bg-pink-600/40 transition-all shadow-lg"
+              className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#101C3C]/85 backdrop-blur-md border border-[#D8B18C]/45 text-white flex items-center justify-center hover:bg-pink-600/40 transition-all shadow-lg cursor-pointer"
               aria-label="Next Photo"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Dots Indicator */}
-          <div className="flex justify-center items-center gap-1.5 mt-3">
+          {/* 9 Navigation Dots Indicator */}
+          <div className="flex justify-center items-center gap-1.5 mt-4 flex-wrap">
             {photos.map((p, idx) => (
               <button
                 key={p.id}
+                type="button"
                 onClick={() => setCurrentIndex(idx)}
-                className={`transition-all duration-300 rounded-full ${
+                className={`transition-all duration-300 rounded-full cursor-pointer ${
                   idx === currentIndex
-                    ? 'w-6 h-1.5 bg-pink-500 shadow-[0_0_10px_rgba(255,42,141,0.8)]'
-                    : 'w-1.5 h-1.5 bg-white/30 hover:bg-white/50'
+                    ? 'w-6 h-2 bg-pink-500 shadow-[0_0_10px_rgba(232,62,145,0.8)]'
+                    : 'w-2 h-2 bg-white/30 hover:bg-white/55'
                 }`}
                 aria-label={`Go to slide ${idx + 1}`}
               />
@@ -163,38 +175,20 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
           </div>
         </div>
 
-        {/* Gallery Controls & Upload button */}
-        <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-pink-200 border border-white/20 text-xs font-medium transition-all"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Add Your Photos (+{photos.length})</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={handleCustomPhotoUpload}
-            className="hidden"
-          />
-        </div>
-
         {/* Continue Button */}
         <motion.button
+          type="button"
           onClick={onContinue}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.96 }}
-          className="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full btn-neon-pink font-semibold text-xs sm:text-sm tracking-[0.15em] text-white shadow-xl"
+          className="group inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full btn-neon-pink font-semibold text-xs sm:text-sm tracking-[0.15em] text-white shadow-xl cursor-pointer"
         >
           <span>OPEN YOUR SPECIAL GIFT 🎁</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </motion.button>
       </motion.div>
 
-      {/* Lightbox Modal with dedicated z-[100] and non-colliding controls */}
+      {/* Lightbox Modal */}
       <AnimatePresence>
         {lightboxPhoto && (
           <motion.div
@@ -204,13 +198,13 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
             onClick={() => setLightboxPhoto(null)}
             className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex flex-col items-center justify-center p-4 cursor-zoom-out"
           >
-            {/* Safe Top Close Button (top-left so it NEVER collides with music player on top-right) */}
             <button
+              type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setLightboxPhoto(null);
               }}
-              className="absolute top-5 left-5 sm:left-8 z-[110] flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold tracking-wider uppercase transition-all border border-white/25 shadow-2xl"
+              className="absolute top-5 left-5 sm:left-8 z-[110] flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold tracking-wider uppercase transition-all border border-white/25 shadow-2xl cursor-pointer"
               aria-label="Close Lightbox"
             >
               <X className="w-4 h-4" />
@@ -230,7 +224,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
                 className="max-h-[70vh] w-auto max-w-full rounded-2xl object-contain border border-pink-500/30 shadow-2xl"
               />
               <p className="font-handwriting text-2xl text-pink-200 mt-4 text-center">
-                "{lightboxPhoto.caption}"
+                {lightboxPhoto.caption}
               </p>
             </motion.div>
           </motion.div>
