@@ -213,20 +213,20 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
             <svg viewBox="0 0 140 130" className="w-22 h-22 sm:w-26 sm:h-26 overflow-visible">
               <defs>
                 <radialGradient id="lockHeartGrad" cx="35%" cy="28%" r="72%">
-                  <stop offset="0%" stopColor="#F5A6C8" />
-                  <stop offset="32%" stopColor="#E83E91" />
-                  <stop offset="72%" stopColor="#51233F" />
-                  <stop offset="100%" stopColor="#080E22" />
+                  <stop offset="0%" stopColor="#F3DCAA" />
+                  <stop offset="32%" stopColor="#D4AF70" />
+                  <stop offset="72%" stopColor="#3B2F1E" />
+                  <stop offset="100%" stopColor="#070707" />
                 </radialGradient>
                 <linearGradient id="roseGoldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#FFF4F7" />
-                  <stop offset="45%" stopColor="#D8B18C" />
-                  <stop offset="100%" stopColor="#F5A6C8" />
+                  <stop offset="0%" stopColor="#F8F6F0" />
+                  <stop offset="45%" stopColor="#E8C98B" />
+                  <stop offset="100%" stopColor="#C8CDD5" />
                 </linearGradient>
                 <linearGradient id="goldPadlock" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#FFF4F7" />
-                  <stop offset="50%" stopColor="#D8B18C" />
-                  <stop offset="100%" stopColor="#9E7650" />
+                  <stop offset="0%" stopColor="#F8F6F0" />
+                  <stop offset="50%" stopColor="#E8C98B" />
+                  <stop offset="100%" stopColor="#A67F3C" />
                 </linearGradient>
               </defs>
 
@@ -271,9 +271,9 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
           </motion.div>
 
           {/* Locked Title & Instructions */}
-          <div className="mb-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101C3C]/80 border border-[#D8B18C]/35 text-[10px] sm:text-xs font-semibold tracking-[0.2em] text-[#D8B18C] uppercase">
-            <Sparkles className="w-3 h-3 text-[#E83E91]" />
-            <span>Private Love Lock</span>
+          <div className="mb-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#101014]/85 border border-[#D4AF70]/45 text-[10px] sm:text-xs font-semibold tracking-[0.2em] text-[#E8C98B] uppercase">
+            <Sparkles className="w-3 h-3 text-[#C8CDD5]" />
+            <span>Private Royal Lock</span>
           </div>
 
           <h1 className="font-cursive text-3xl sm:text-4xl text-neon-pink font-normal mt-1 leading-tight">

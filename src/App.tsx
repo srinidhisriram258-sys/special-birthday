@@ -7,6 +7,8 @@ import type { MusicPlayerHandle } from './components/MusicPlayer';
 import { HeaderNav } from './components/HeaderNav';
 import { BunnyFootprints } from './components/BunnyFootprints';
 import { TeddyBear3D } from './components/TeddyBear3D';
+import { LuxuryButterflies } from './components/LuxuryButterflies';
+import { MetallicConfetti } from './components/MetallicConfetti';
 import { LockScreen } from './components/LockScreen';
 import { PinUnlockFireworks } from './components/PinUnlockFireworks';
 import { Screen1Intro } from './components/Screen1Intro';
@@ -68,19 +70,19 @@ export function App() {
   };
 
   const screenTransitions = [
-    { initial: { opacity: 0, scale: 0.94 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 1.03 }, glow: 'rgba(232, 62, 145, 0.16)' },
-    { initial: { opacity: 0, y: 26 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, glow: 'rgba(96, 165, 250, 0.15)' },
-    { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, glow: 'rgba(245, 166, 200, 0.16)' },
-    { initial: { opacity: 0, y: -18, scale: 0.96 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 18 }, glow: 'rgba(168, 85, 247, 0.16)' },
-    { initial: { opacity: 0, scale: 0.92 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.95 }, glow: 'rgba(216, 177, 140, 0.18)' },
-    { initial: { opacity: 0, y: 20, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: -16 }, glow: 'rgba(232, 62, 145, 0.14)' },
-    { initial: { opacity: 0, scale: 0.94, y: 16 }, animate: { opacity: 1, scale: 1, y: 0 }, exit: { opacity: 0, scale: 1.02 }, glow: 'rgba(253, 230, 138, 0.15)' },
-    { initial: { opacity: 0, scale: 0.96 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 1.02 }, glow: 'rgba(168, 85, 247, 0.18)' },
+    { initial: { opacity: 0, scale: 0.94 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 1.03 }, glow: 'rgba(212, 175, 112, 0.16)' },
+    { initial: { opacity: 0, y: 26 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, glow: 'rgba(200, 205, 213, 0.14)' },
+    { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, glow: 'rgba(232, 162, 184, 0.14)' },
+    { initial: { opacity: 0, y: -18, scale: 0.96 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 18 }, glow: 'rgba(212, 175, 112, 0.15)' },
+    { initial: { opacity: 0, scale: 0.92 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.95 }, glow: 'rgba(232, 201, 139, 0.16)' },
+    { initial: { opacity: 0, y: 20, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: -16 }, glow: 'rgba(212, 175, 112, 0.14)' },
+    { initial: { opacity: 0, scale: 0.94, y: 16 }, animate: { opacity: 1, scale: 1, y: 0 }, exit: { opacity: 0, scale: 1.02 }, glow: 'rgba(232, 201, 139, 0.18)' },
+    { initial: { opacity: 0, scale: 0.96 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 1.02 }, glow: 'rgba(200, 205, 213, 0.16)' },
   ];
   const activeTransition = screenTransitions[currentScreen] ?? screenTransitions[0];
 
   return (
-    <div className="relative min-h-screen w-full bg-[#090207] text-[#fff5f9] overflow-x-hidden selection:bg-pink-500 selection:text-white flex flex-col justify-between">
+    <div className="relative min-h-screen w-full bg-[#070707] text-[#F8F6F0] overflow-x-hidden selection:bg-[#D4AF70] selection:text-[#070707] flex flex-col justify-between">
       {/* 1. Personalized Photo Background (when unlocked) + Cinematic Galaxy Starfield */}
       {isUnlocked && <PhotoBackground />}
       {isUnlocked && !showUnlockFireworks && (
@@ -121,7 +123,9 @@ export function App() {
       {/* 3. Floating Dedicated Music Player */}
       <MusicPlayer ref={musicPlayerRef} started={musicStarted} />
 
-      {/* Subtle Bunny Footprints on Selected Transitions */}
+      {/* Subtle Bunny Footprints, Metallic Confetti & Gold/Silver Butterflies */}
+      {isUnlocked && !showUnlockFireworks && <MetallicConfetti />}
+      {isUnlocked && !showUnlockFireworks && <LuxuryButterflies />}
       {isUnlocked && !showUnlockFireworks && <BunnyFootprints triggerKey={currentScreen} />}
 
       {/* Medium-Size 3D Teddy Bear Companion */}

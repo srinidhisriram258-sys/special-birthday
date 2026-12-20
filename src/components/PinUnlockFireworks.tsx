@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles, Heart } from 'lucide-react';
+import { MetallicConfetti } from './MetallicConfetti';
+import { LuxuryButterflies } from './LuxuryButterflies';
 
 interface PinUnlockFireworksProps {
   onComplete: () => void;
@@ -39,13 +41,11 @@ interface Star {
 }
 
 const PALETTE = [
-  '#E83E91', // Fuchsia Pink
-  '#F5A6C8', // Soft Rose Pink
-  '#D8B18C', // Champagne Rose-Gold
-  '#A855F7', // Royal Purple
-  '#60A5FA', // Luminous Blue
-  '#FDE68A', // Champagne Gold
-  '#FFF4F7', // Soft White Sparkle
+  '#D4AF70', // Champagne Gold
+  '#E8C98B', // Metallic Gold
+  '#C8CDD5', // Platinum Silver
+  '#F8F6F0', // Diamond White
+  '#E8A2B8', // Soft Rose Gold
 ];
 
 export const PinUnlockFireworks: React.FC<PinUnlockFireworksProps> = ({ onComplete }) => {
@@ -289,14 +289,14 @@ export const PinUnlockFireworks: React.FC<PinUnlockFireworksProps> = ({ onComple
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6, ease: 'easeInOut' }}
-      className="fixed inset-0 z-[95] bg-[#080E22] flex flex-col items-center justify-center px-5 text-center overflow-hidden"
+      className="fixed inset-0 z-[95] bg-[#070707] flex flex-col items-center justify-center px-5 text-center overflow-hidden"
     >
-      {/* Ambient Rose-Gold & Pink Glow */}
+      {/* Ambient Champagne Gold & Platinum Glow */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, rgba(232, 62, 145, 0.2) 0%, rgba(168, 85, 247, 0.12) 35%, rgba(8, 14, 34, 0.88) 78%)',
+            'radial-gradient(circle at 50% 45%, rgba(212, 175, 112, 0.18) 0%, rgba(200, 205, 213, 0.08) 38%, rgba(7, 7, 7, 0.92) 78%)',
         }}
       />
 
@@ -308,27 +308,31 @@ export const PinUnlockFireworks: React.FC<PinUnlockFireworksProps> = ({ onComple
         />
       )}
 
+      {/* Gold & Silver Metallic Confetti + Butterflies */}
+      <MetallicConfetti boosted={true} zIndexClass="z-[4]" />
+      <LuxuryButterflies zIndexClass="z-[5]" />
+
       {/* Tanglish Welcome Message Overlay */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9, y: 18 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ delay: 0.35, duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 max-w-xl px-6 py-7 sm:px-10 sm:py-9 rounded-3xl bg-[#101C3C]/55 backdrop-blur-md border border-[#D8B18C]/45 shadow-[0_0_60px_rgba(232,62,145,0.28)] flex flex-col items-center"
+        className="relative z-10 max-w-xl px-6 py-7 sm:px-10 sm:py-9 rounded-3xl glass-panel-glow border border-[#D4AF70]/55 shadow-[0_0_65px_rgba(212,175,112,0.28)] flex flex-col items-center"
       >
-        <div className="mb-3 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#51233F]/75 border border-[#D8B18C]/45 text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#D8B18C] uppercase">
-          <Sparkles className="w-3.5 h-3.5 text-[#E83E91]" />
-          <span>Unlocked For You</span>
-          <Heart className="w-3.5 h-3.5 text-[#E83E91] fill-[#E83E91]" />
+        <div className="mb-3 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#101014]/85 border border-[#D4AF70]/50 text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-[#E8C98B] uppercase">
+          <Sparkles className="w-3.5 h-3.5 text-[#D4AF70]" />
+          <span>Royal Surprise Unlocked</span>
+          <Heart className="w-3.5 h-3.5 text-[#E8A2B8] fill-[#E8A2B8]" />
         </div>
 
-        <h2 className="font-handwriting text-3xl sm:text-5xl text-[#FFF4F7] leading-snug drop-shadow-[0_0_24px_rgba(232,62,145,0.75)]">
+        <h2 className="font-handwriting text-3xl sm:text-5xl text-[#F8F6F0] leading-snug drop-shadow-[0_0_24px_rgba(212,175,112,0.65)]">
           Unakkaga oru chinna surprise ready-ah irukku di, Hassini! ❤️
         </h2>
 
         <button
           type="button"
           onClick={finishSafely}
-          className="mt-6 px-5 py-2 rounded-full bg-[#101C3C]/80 hover:bg-[#51233F]/80 border border-[#D8B18C]/40 text-[11px] font-semibold tracking-[0.18em] text-[#D8B18C] uppercase transition-all cursor-pointer"
+          className="mt-6 px-6 py-2.5 rounded-full btn-platinum-silver text-[11px] font-semibold tracking-[0.18em] uppercase cursor-pointer"
         >
           Ulla Po ✨
         </button>

@@ -28,21 +28,21 @@ export const PhotoBackground: React.FC = () => {
         }}
       />
 
-      {/* Light Translucent Midnight Navy & Plum Burgundy Gradient Overlay (keeps face clear) */}
+      {/* Light Translucent Royal Black Gradient Overlay (keeps face clear) */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(8, 14, 34, 0.22) 0%, rgba(16, 28, 60, 0.26) 40%, rgba(81, 35, 63, 0.34) 72%, rgba(8, 14, 34, 0.58) 100%)',
+            'linear-gradient(180deg, rgba(7, 7, 7, 0.22) 0%, rgba(16, 16, 20, 0.28) 42%, rgba(7, 7, 7, 0.44) 74%, rgba(7, 7, 7, 0.64) 100%)',
         }}
       />
 
-      {/* Soft Cinematic Champagne Rose-Gold Vignette */}
+      {/* Soft Cinematic Champagne Gold & Platinum Vignette */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 47% 25%, rgba(216, 177, 140, 0.08) 0%, rgba(232, 62, 145, 0.04) 45%, rgba(8, 14, 34, 0.42) 100%)',
+            'radial-gradient(circle at 47% 25%, rgba(212, 175, 112, 0.08) 0%, rgba(200, 205, 213, 0.04) 45%, rgba(7, 7, 7, 0.45) 100%)',
         }}
       />
     </motion.div>
