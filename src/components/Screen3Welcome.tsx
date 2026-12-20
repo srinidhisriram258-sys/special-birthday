@@ -47,8 +47,8 @@ export const Screen3Welcome: React.FC<Screen3WelcomeProps> = ({ onContinue }) =>
           </div>
           <p className="text-xs sm:text-sm font-medium text-rose-200/95 bg-pink-500/15 border border-pink-400/30 px-3.5 py-1 rounded-full shadow-sm">
             {carrotFeedCount > 0
-              ? 'Yum! Bunny loves you so much! 🐰💖'
-              : 'Hey Angry Bird! Your little bunny is waiting for you 🐰❤️'}
+              ? 'Semma tasty! Indha bunny-ku unna romba pudikkum di! 🐰💖'
+              : 'Hey Angry Bird! Un chinna bunny unakkaga wait pannudhu 🐰❤️'}
           </p>
         </div>
 

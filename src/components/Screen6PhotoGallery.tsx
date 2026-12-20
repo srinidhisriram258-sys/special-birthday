@@ -129,7 +129,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
         <div className="flex flex-wrap items-center justify-center gap-2 mb-1">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#101C3C]/75 border border-[#D8B18C]/40 text-[11px] font-semibold tracking-[0.2em] text-[#D8B18C] uppercase">
             <Sparkles className="w-3.5 h-3.5 text-[#E83E91]" />
-            <span>Heart of Memories · {photos.length} Photos</span>
+            <span>Namma Ninaivugal · {photos.length} Photos</span>
           </div>
 
           {!bloomReady && (
@@ -147,10 +147,10 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
         </div>
 
         <h2 className="font-cursive text-3xl sm:text-4xl text-neon-pink font-normal mb-0.5">
-          Lotus Memory Garden ❤️
+          Namma Azhagana Ninaivugal ❤️
         </h2>
         <p className="text-xs sm:text-sm text-[#FFF4F7]/80 font-light mb-1.5 max-w-md">
-          Tap any floating memory in the heart to view it up close.
+          Ovvora photo-vayum tap panni perusa paaru di.
         </p>
 
         {/* HEART-SHAPED 9-PHOTO ARRANGEMENT + FULL-BLOOM LOTUS */}
@@ -256,10 +256,10 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
               className="mt-2 mb-4 px-5 py-3 rounded-2xl bg-[#51233F]/60 border border-[#D8B18C]/50 shadow-lg max-w-xl space-y-1"
             >
               <p className="font-handwriting text-xl sm:text-2xl text-[#FFF4F7]">
-                Every petal holds a memory. Every memory reminds me of you. ❤️
+                Ovvoru petal-layum oru ninaivu irukku. Ovvoru ninaivum enna un kitta kondu varudhu. ❤️
               </p>
               <p className="text-xs sm:text-sm text-[#D8B18C] font-light">
-                My favourite flower is beautiful, but my favourite memory will always be you, Dhanushri. ❤️
+                Poo romba azhaga irukku, aana en manasukku romba azhagana ninaivu eppovume nee dhaan, Hassini. ❤️
               </p>
             </motion.div>
           )}
@@ -273,7 +273,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
           whileTap={{ scale: 0.96 }}
           className="mt-2 mb-20 sm:mb-2 group inline-flex items-center gap-2.5 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full btn-neon-pink font-semibold text-[11px] sm:text-sm tracking-[0.15em] text-white shadow-xl cursor-pointer"
         >
-          <span>OPEN YOUR SPECIAL GIFT 🎁</span>
+          <span>UNAKKAGA IRUKKURA GIFT-AH OPEN PANNU DI! 🎁</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </motion.button>
       </motion.div>

@@ -8,6 +8,7 @@ import { HeaderNav } from './components/HeaderNav';
 import { BunnyFootprints } from './components/BunnyFootprints';
 import { TeddyBear3D } from './components/TeddyBear3D';
 import { LockScreen } from './components/LockScreen';
+import { PinUnlockFireworks } from './components/PinUnlockFireworks';
 import { Screen1Intro } from './components/Screen1Intro';
 import { Screen2Countdown } from './components/Screen2Countdown';
 import { Screen3Welcome } from './components/Screen3Welcome';
@@ -22,6 +23,7 @@ const Screen6PhotoGallery = lazy(() =>
 
 export function App() {
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
+  const [showUnlockFireworks, setShowUnlockFireworks] = useState<boolean>(false);
   const [currentScreen, setCurrentScreen] = useState<number>(0);
   const [musicStarted, setMusicStarted] = useState<boolean>(false);
   const musicPlayerRef = useRef<MusicPlayerHandle | null>(null);
@@ -39,6 +41,7 @@ export function App() {
 
   const handleUnlock = () => {
     setIsUnlocked(true);
+    setShowUnlockFireworks(true);
     setCurrentScreen(0);
   };
 
@@ -64,14 +67,45 @@ export function App() {
     exit: { opacity: 0, scale: 1.02, y: -15 },
   };
 
+  const screenTransitions = [
+    { initial: { opacity: 0, scale: 0.94 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 1.03 }, glow: 'rgba(232, 62, 145, 0.16)' },
+    { initial: { opacity: 0, y: 26 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, glow: 'rgba(96, 165, 250, 0.15)' },
+    { initial: { opacity: 0, x: 24 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -24 }, glow: 'rgba(245, 166, 200, 0.16)' },
+    { initial: { opacity: 0, y: -18, scale: 0.96 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: 18 }, glow: 'rgba(168, 85, 247, 0.16)' },
+    { initial: { opacity: 0, scale: 0.92 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.95 }, glow: 'rgba(216, 177, 140, 0.18)' },
+    { initial: { opacity: 0, y: 20, scale: 0.97 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: -16 }, glow: 'rgba(232, 62, 145, 0.14)' },
+    { initial: { opacity: 0, scale: 0.94, y: 16 }, animate: { opacity: 1, scale: 1, y: 0 }, exit: { opacity: 0, scale: 1.02 }, glow: 'rgba(253, 230, 138, 0.15)' },
+    { initial: { opacity: 0, scale: 0.96 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 1.02 }, glow: 'rgba(168, 85, 247, 0.18)' },
+  ];
+  const activeTransition = screenTransitions[currentScreen] ?? screenTransitions[0];
+
   return (
     <div className="relative min-h-screen w-full bg-[#090207] text-[#fff5f9] overflow-x-hidden selection:bg-pink-500 selection:text-white flex flex-col justify-between">
       {/* 1. Personalized Photo Background (when unlocked) + Cinematic Galaxy Starfield */}
       {isUnlocked && <PhotoBackground />}
+      {isUnlocked && !showUnlockFireworks && (
+        <motion.div
+          key={`aura-${currentScreen}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6 }}
+          className="fixed inset-0 pointer-events-none z-[2]"
+          style={{
+            background: `radial-gradient(circle at 50% 45%, ${activeTransition.glow} 0%, transparent 70%)`,
+          }}
+        />
+      )}
       <StarfieldCanvas transparent={isUnlocked} />
 
-      {/* 2. Top Navigation Bar (only after unlocking) */}
-      {isUnlocked && (
+      {/* PIN-Unlock Cinematic Fireworks Celebration (before Screen 1 reveals) */}
+      <AnimatePresence>
+        {isUnlocked && showUnlockFireworks && (
+          <PinUnlockFireworks onComplete={() => setShowUnlockFireworks(false)} />
+        )}
+      </AnimatePresence>
+
+      {/* 2. Top Navigation Bar (only after unlocking & celebration) */}
+      {isUnlocked && !showUnlockFireworks && (
         <HeaderNav
           currentScreen={currentScreen}
           totalScreens={totalScreens}
@@ -88,10 +122,10 @@ export function App() {
       <MusicPlayer ref={musicPlayerRef} started={musicStarted} />
 
       {/* Subtle Bunny Footprints on Selected Transitions */}
-      {isUnlocked && <BunnyFootprints triggerKey={currentScreen} />}
+      {isUnlocked && !showUnlockFireworks && <BunnyFootprints triggerKey={currentScreen} />}
 
       {/* Medium-Size 3D Teddy Bear Companion */}
-      {isUnlocked && <TeddyBear3D />}
+      {isUnlocked && !showUnlockFireworks && <TeddyBear3D />}
 
       {/* 4. Lock Screen Gate OR Active 8-Screen Experience */}
       <main
@@ -114,13 +148,12 @@ export function App() {
             </motion.div>
           ) : (
             <>
-              {currentScreen === 0 && (
+              {!showUnlockFireworks && currentScreen === 0 && (
             <motion.div
               key="screen-0"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
@@ -131,10 +164,9 @@ export function App() {
           {currentScreen === 1 && (
             <motion.div
               key="screen-1"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
@@ -145,10 +177,9 @@ export function App() {
           {currentScreen === 2 && (
             <motion.div
               key="screen-2"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
@@ -159,10 +190,9 @@ export function App() {
           {currentScreen === 3 && (
             <motion.div
               key="screen-3"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
@@ -173,10 +203,9 @@ export function App() {
           {currentScreen === 4 && (
             <motion.div
               key="screen-4"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
@@ -187,17 +216,16 @@ export function App() {
           {currentScreen === 5 && (
             <motion.div
               key="screen-5"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
               <Suspense
                 fallback={
                   <div className="min-h-[60vh] flex items-center justify-center text-sm text-[#D8B18C] tracking-widest uppercase">
-                    Entering Our Little Universe...
+                    Namma Little Universe-ku Poitu Irukkom...
                   </div>
                 }
               >
@@ -209,10 +237,9 @@ export function App() {
           {currentScreen === 6 && (
             <motion.div
               key="screen-6"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >
@@ -223,10 +250,9 @@ export function App() {
           {currentScreen === 7 && (
             <motion.div
               key="screen-7"
-              variants={pageVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
+              initial={activeTransition.initial}
+              animate={activeTransition.animate}
+              exit={activeTransition.exit}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-full flex justify-center"
             >

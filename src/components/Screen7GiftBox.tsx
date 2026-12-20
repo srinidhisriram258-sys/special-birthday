@@ -34,7 +34,7 @@ export const Screen7GiftBox: React.FC<Screen7GiftBoxProps> = ({ onContinue }) =>
         {/* Header Badge */}
         <div className="mb-2 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-pink-500/15 border border-pink-500/30 text-xs font-semibold tracking-[0.2em] text-pink-300">
           <Sparkles className="w-3.5 h-3.5 text-pink-400" />
-          <span>SURPRISE UNWRAPPING</span>
+          <span>UNAKKAGA GIFT TIME</span>
         </div>
 
         <h2 className="font-serif-title text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-2">
@@ -61,10 +61,10 @@ export const Screen7GiftBox: React.FC<Screen7GiftBoxProps> = ({ onContinue }) =>
               animate={{ opacity: 1, y: 0 }}
               className="text-xs sm:text-sm font-handwriting text-rose-200 bg-pink-500/15 border border-pink-400/35 px-4 py-1.5 rounded-full shadow-sm"
             >
-              A little bunny, carrying a little piece of my heart for you ❤️
+              En manasula irundhu oru chinna gift-ah unakkaga thookittu vandha bunny ❤️
             </motion.p>
           ) : (
-            <span className="text-[11px] text-pink-200/60">Tap the bunny for a sweet note 🐰</span>
+            <span className="text-[11px] text-pink-200/60">Bunny-ah tap panni oru sweet note paaru di 🐰</span>
           )}
         </div>
 

@@ -111,7 +111,7 @@ export const TeddyBear3D: React.FC = () => {
             exit={{ opacity: 0, y: 4, scale: 0.92 }}
             className="mb-1.5 mr-2 px-3 py-1.5 rounded-2xl rounded-br-sm bg-[#101C3C]/90 backdrop-blur-md border border-[#D8B18C]/50 text-[#FFF4F7] text-[11px] sm:text-xs font-medium shadow-[0_8px_24px_rgba(8,14,34,0.65)] whitespace-nowrap"
           >
-            Sending you a little hug! 🧸❤️
+            Unakkaga oru chinna hug, chellam! 🧸❤️
           </motion.div>
         )}
       </AnimatePresence>

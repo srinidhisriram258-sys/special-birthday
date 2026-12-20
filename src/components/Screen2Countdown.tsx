@@ -124,7 +124,7 @@ export const Screen2Countdown: React.FC<Screen2CountdownProps> = ({ onContinue }
           ) : (
             <Heart className="w-4 h-4 text-white fill-white animate-pulse" />
           )}
-          <span>{timeLeft.isExpired ? "LET'S CELEBRATE! 🎉" : "STEP INTO CELEBRATION ✦"}</span>
+          <span>{timeLeft.isExpired ? "CELEBRATE PANNALAMA! 🎉" : "CELEBRATION-KU POALAMA ✦"}</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </motion.button>
       </motion.div>
