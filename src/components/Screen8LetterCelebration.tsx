@@ -33,8 +33,9 @@ interface Screen8LetterCelebrationProps {
 }
 
 export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> = ({ onReplay }) => {
-  // Mode: 'jar' (Tap jar to open) | 'letter' (Reading letter) | 'grand_finale' (Celebration & Replay)
+  // Mode: 'jar' (Cinematic 3D Envelope) | 'letter' (Reading letter) | 'grand_finale' (Ultimate 3D Love Universe)
   const [mode, setMode] = useState<'jar' | 'letter' | 'grand_finale'>('jar');
+  const [envelopeOpening, setEnvelopeOpening] = useState<boolean>(false);
   const [displayedTextLength, setDisplayedTextLength] = useState<number>(0);
   const [isTypingDone, setIsTypingDone] = useState<boolean>(false);
 
@@ -55,8 +56,13 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
   }, [mode, displayedTextLength, fullLetterText.length, isTypingDone]);
 
   const handleOpenJar = () => {
-    setMode('letter');
+    if (envelopeOpening) return;
+    setEnvelopeOpening(true);
     fireHeartConfetti();
+    window.setTimeout(() => {
+      setEnvelopeOpening(false);
+      setMode('letter');
+    }, 620);
   };
 
   const handleSkipTyping = () => {
@@ -74,49 +80,95 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
       {/* Active Fireworks Simulation on Finale */}
       {mode === 'grand_finale' && <FireworksCanvas active={true} />}
 
-      {/* STEP 8A: The Magical Jar matching Reference Video */}
+      {/* STEP 8A: Cinematic 3D Royal Envelope Opening in Heart Universe */}
       {mode === 'jar' && (
         <motion.div
           key="jar-phase"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          className="relative z-10 max-w-md w-full p-6 sm:p-9 rounded-3xl glass-panel-glow border border-pink-500/35 shadow-[0_0_80px_rgba(255,42,141,0.3)] flex flex-col items-center"
+          exit={{ opacity: 0, scale: 0.92 }}
+          className="relative z-10 max-w-lg w-full p-6 sm:p-10 rounded-3xl glass-panel-glow border-2 border-[#D4AF70]/55 shadow-[0_0_90px_rgba(212,175,112,0.28)] flex flex-col items-center overflow-hidden"
+          style={{ perspective: 1100 }}
         >
-          <h2 className="font-cursive text-4xl sm:text-5xl text-neon-pink mb-4 font-normal">
+          {/* Floating 3D Hearts & Colourful Butterflies Around Envelope */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+            <motion.span
+              animate={{ y: [0, -14, 0], rotateY: [0, 25, 0] }}
+              transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute top-6 left-6 text-xl text-[#E8C98B] drop-shadow-[0_0_10px_rgba(212,175,112,0.8)]"
+            >
+              💛
+            </motion.span>
+            <motion.span
+              animate={{ y: [0, -12, 0], rotateY: [0, -25, 0] }}
+              transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+              className="absolute top-8 right-7 text-xl text-[#E8A2B8] drop-shadow-[0_0_10px_rgba(232,162,184,0.8)]"
+            >
+              💖
+            </motion.span>
+            <div className="absolute bottom-6 left-5 opacity-80">
+              <ButterflySvg color="#C8CDD5" size={28} />
+            </div>
+            <div className="absolute bottom-7 right-5 opacity-85">
+              <ButterflySvg color="#E8C98B" size={30} />
+            </div>
+          </div>
+
+          <h2 className="relative z-10 font-cursive text-4xl sm:text-5xl text-neon-gold mb-5 font-normal">
             {birthdayConfig.letter.jarTitle}
           </h2>
 
-          {/* Interactive Magical Glass Jar */}
+          {/* Large Interactive 3D Royal Envelope */}
           <motion.div
             onClick={handleOpenJar}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.95 }}
-            className="cursor-pointer group relative my-4 flex flex-col items-center justify-center p-4"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.96 }}
+            className="relative z-10 cursor-pointer group my-3 flex flex-col items-center justify-center"
+            style={{ perspective: 950 }}
           >
-            {/* Glowing Aura */}
-            <div className="absolute inset-0 rounded-full bg-pink-500/20 blur-xl group-hover:bg-pink-500/40 transition-colors" />
-
-            {/* Jar Silhouette */}
-            <div className="relative w-28 sm:w-32 h-40 sm:h-44 rounded-3xl bg-white/10 backdrop-blur-md border-2 border-pink-300/40 shadow-[0_0_30px_rgba(255,42,141,0.4)] flex flex-col items-center justify-center overflow-hidden">
-              {/* Jar Lid */}
-              <div className="absolute top-0 inset-x-2 h-4 rounded-b-lg bg-pink-400/50 border-b border-pink-200/50" />
-
-              {/* Envelope inside jar */}
+            {/* Emerging Golden Light */}
+            {envelopeOpening && (
               <motion.div
-                animate={{ y: [-3, 3, -3] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-16 h-22 rounded-lg bg-amber-50 shadow-md border border-amber-200 flex flex-col items-center justify-center p-2"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1.5 }}
+                className="absolute inset-0 rounded-full bg-radial from-[#F3DCAA]/80 via-[#D4AF70]/35 to-transparent blur-xl pointer-events-none"
+              />
+            )}
+
+            <div className="relative w-64 sm:w-72 h-44 sm:h-48">
+              {/* Rising Inner Letter */}
+              <motion.div
+                animate={{ y: envelopeOpening ? -42 : 4, opacity: envelopeOpening ? 1 : 0.7 }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-x-4 top-3 bottom-4 rounded-xl bg-[#070707] border border-[#E8C98B]/75 flex flex-col items-center justify-center p-3 shadow-[0_0_25px_rgba(212,175,112,0.45)] z-10"
               >
-                <div className="w-6 h-6 rounded-full bg-rose-500/20 flex items-center justify-center mb-1">
-                  <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-                </div>
-                <div className="w-10 h-0.5 bg-amber-300/60 rounded mb-1" />
-                <div className="w-8 h-0.5 bg-amber-300/60 rounded" />
+                <span className="font-serif-title text-sm font-bold text-[#E8C98B]">
+                  {birthdayConfig.letter.salutation}
+                </span>
+                <span className="text-[11px] text-[#C8CDD5] mt-1">
+                  Tap to read your love journey ❤️
+                </span>
               </motion.div>
+
+              {/* Envelope Body */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#16151B] via-[#0B0B0E] to-[#070707] border-2 border-[#D4AF70]/75 shadow-[0_20px_50px_rgba(0,0,0,0.85),0_0_32px_rgba(212,175,112,0.28)] overflow-hidden">
+                {/* 3D Opening Flap */}
+                <motion.div
+                  animate={{ rotateX: envelopeOpening ? 168 : 0 }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ transformOrigin: 'top center' }}
+                  className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-[#241E14] to-[#101014] border-b border-[#D4AF70]/65"
+                />
+                {/* Heart Wax Seal */}
+                {!envelopeOpening && (
+                  <div className="absolute top-16 left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-gradient-to-br from-[#F3DCAA] via-[#D4AF70] to-[#9E763B] border border-[#F8F6F0]/70 shadow-[0_0_20px_rgba(212,175,112,0.85)] flex items-center justify-center z-20">
+                    <Heart className="w-5 h-5 text-[#070707] fill-[#070707]" />
+                  </div>
+                )}
+              </div>
             </div>
 
-            <p className="mt-4 text-xs sm:text-sm text-pink-200 font-light flex items-center gap-1.5 animate-pulse">
+            <p className="mt-5 text-xs sm:text-sm text-[#E8C98B] font-medium flex items-center gap-1.5 animate-pulse">
               <span>{birthdayConfig.letter.jarPrompt}</span>
             </p>
           </motion.div>
@@ -265,7 +317,7 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
           </div>
 
           <p className="text-[11px] sm:text-xs font-semibold tracking-[0.25em] text-[#C8CDD5] uppercase mb-2">
-            ✦ CELEBRATING YOU FOREVER ✦
+            ✦ ONCE AGAIN, HAPPY BIRTHDAY MY HASSINI! ❤️ ✦
           </p>
 
           <h2 className="font-cursive text-4xl sm:text-6xl md:text-7xl text-neon-gold font-normal mb-1 leading-none">

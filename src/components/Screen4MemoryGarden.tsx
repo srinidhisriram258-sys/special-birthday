@@ -6,6 +6,12 @@ import { FloatingButterflies, ButterflySvg } from './FloatingButterflies';
 import type { ButterflyItem } from './FloatingButterflies';
 import { fireSparkleBurst, fireHeartConfetti } from '../utils/confetti';
 import { WhiteRabbit3D } from './WhiteRabbit3D';
+import { LoveConstellation3D } from './LoveConstellation3D';
+import { LovePlanet3D } from './LovePlanet3D';
+import { TimeMachine3D } from './TimeMachine3D';
+import { StarWishes3D } from './StarWishes3D';
+import { PromiseBridge3D } from './PromiseBridge3D';
+import { FantasyMemoryGarden3D } from './FantasyMemoryGarden3D';
 
 interface Screen4MemoryGardenProps {
   onContinue: () => void;
@@ -182,6 +188,15 @@ export const Screen4MemoryGarden: React.FC<Screen4MemoryGardenProps> = ({ onCont
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </motion.button>
           )}
+
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+            <FantasyMemoryGarden3D />
+            <LoveConstellation3D />
+            <LovePlanet3D />
+            <TimeMachine3D />
+            <StarWishes3D />
+            <PromiseBridge3D />
+          </div>
         </div>
       </motion.div>
     </div>

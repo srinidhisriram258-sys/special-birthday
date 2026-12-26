@@ -4,6 +4,11 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
 import { fireHeartConfetti, fireSparkleBurst } from '../utils/confetti';
 import { WhiteRabbit3D } from './WhiteRabbit3D';
+import { TimeCapsule3D } from './TimeCapsule3D';
+import { SecretLoveEnvelope3D } from './SecretLoveEnvelope3D';
+import { MusicalLoveBox3D } from './MusicalLoveBox3D';
+import { MagicMirror3D } from './MagicMirror3D';
+import { ThreeSecretGifts3D } from './ThreeSecretGifts3D';
 
 interface Screen7GiftBoxProps {
   onContinue: () => void;
@@ -145,6 +150,15 @@ export const Screen7GiftBox: React.FC<Screen7GiftBoxProps> = ({ onContinue }) =>
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+
+        {/* Golden Time Capsule, Secret Envelope, Music Box, Magic Mirror & 3 Secret Gifts */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <TimeCapsule3D />
+          <SecretLoveEnvelope3D />
+          <MusicalLoveBox3D />
+          <MagicMirror3D />
+          <ThreeSecretGifts3D />
         </div>
       </motion.div>
     </div>

@@ -4,6 +4,8 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
 import { fireSparkleBurst } from '../utils/confetti';
 import { WhiteRabbit3D } from './WhiteRabbit3D';
+import { InteractiveLoveHeart3D } from './InteractiveLoveHeart3D';
+import { TouchToBloomRose3D } from './TouchToBloomRose3D';
 
 interface Screen3WelcomeProps {
   onContinue: () => void;
@@ -100,6 +102,12 @@ export const Screen3Welcome: React.FC<Screen3WelcomeProps> = ({ onContinue }) =>
           >
             This little world is made just for you ❤️
           </motion.p>
+        </div>
+
+        {/* Interactive 3D Love Heart & Touch-to-Bloom Rose */}
+        <div className="w-full flex flex-col items-center gap-2 mb-5">
+          <InteractiveLoveHeart3D />
+          <TouchToBloomRose3D />
         </div>
 
         {/* Continue Button */}

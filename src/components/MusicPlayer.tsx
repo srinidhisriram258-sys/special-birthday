@@ -9,6 +9,7 @@ import React, {
 import { Volume2, VolumeX, Music, Play, Pause, Upload, ChevronUp, AlertCircle } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
 import { romanticSynth } from '../utils/romanticAudioSynth';
+import { MusicVisualizer3D } from './MusicVisualizer3D';
 
 export const START_TIME_SECONDS = 13; // 00:13
 
@@ -355,47 +356,51 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(({ st
 
           <button
             onClick={() => setExpanded(!expanded)}
-            className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-xl border ${
+            className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 backdrop-blur-xl border cursor-pointer ${
               isPlaying
-                ? 'bg-pink-600/30 border-pink-500/60 text-pink-300 shadow-[0_0_20px_rgba(255,42,141,0.5)]'
-                : 'bg-black/40 border-white/15 text-pink-200/70 hover:border-pink-500/40'
+                ? 'bg-[#D4AF70]/25 border-[#E8C98B]/70 text-[#E8C98B] shadow-[0_0_20px_rgba(212,175,112,0.5)]'
+                : 'bg-[#070707]/60 border-[#C8CDD5]/25 text-[#C8CDD5] hover:border-[#D4AF70]/50'
             }`}
             title="Music Controls"
             aria-label="Toggle Music Player"
           >
-            <Music className={`w-5 h-5 ${isPlaying ? 'animate-pulse text-pink-300' : ''}`} />
+            <Music className={`w-5 h-5 ${isPlaying ? 'animate-pulse text-[#E8C98B]' : ''}`} />
           </button>
         </div>
 
         {/* Short Romantic Phrase below the player */}
         {(isPlaying || expanded) && !isSynthActive && !audioError && (
-          <p className="mt-1 px-2.5 py-0.5 rounded-full bg-black/35 backdrop-blur-md border border-pink-500/20 font-handwriting text-xs sm:text-sm text-pink-200/90 tracking-wide shadow-sm pointer-events-none">
+          <p className="mt-1 px-2.5 py-0.5 rounded-full bg-[#070707]/65 backdrop-blur-md border border-[#D4AF70]/35 font-handwriting text-xs sm:text-sm text-[#E8C98B] tracking-wide shadow-sm pointer-events-none">
             Neeyum Naanum Anbe ❤️
           </p>
         )}
 
         {/* Expanded Floating Music Controls */}
         {expanded && (
-          <div className="mt-2 w-72 sm:w-80 p-4 rounded-2xl glass-panel-glow text-white shadow-2xl border border-pink-500/40 backdrop-blur-2xl animate-in fade-in slide-in-from-top-2 duration-300">
-            <div className="flex items-center justify-between mb-3">
+          <div className="mt-2 w-72 sm:w-80 p-4 rounded-2xl glass-panel-glow text-[#F8F6F0] shadow-2xl border border-[#D4AF70]/50 backdrop-blur-2xl animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    isPlaying ? 'bg-pink-500 animate-ping' : audioError ? 'bg-amber-400' : 'bg-pink-400/50'
+                    isPlaying ? 'bg-[#E8C98B] animate-ping' : audioError ? 'bg-amber-400' : 'bg-[#C8CDD5]/50'
                   }`}
                 ></span>
-                <p className="text-xs font-semibold uppercase tracking-wider text-pink-300 truncate">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#E8C98B] truncate">
                   {isSynthActive ? 'Synth Preview (MP3 missing)' : trackTitle}
                 </p>
               </div>
               <button
                 onClick={() => setExpanded(false)}
-                className="text-white/60 hover:text-white p-1"
+                className="text-[#C8CDD5] hover:text-white p-1 cursor-pointer"
                 aria-label="Collapse music player"
               >
                 <ChevronUp className="w-4 h-4" />
               </button>
             </div>
+
+            {!isSynthActive && !audioError && (
+              <MusicVisualizer3D audioElement={audioRef.current} isPlaying={isPlaying} />
+            )}
 
             {audioError && (
               <div className="mb-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-left">

@@ -191,34 +191,34 @@ export const birthdayConfig: BirthdayConfig = {
   birthdayDate: getNextBirthdayDate(12, 28),
 
   intro: {
-    badge: "UNAKKAGA ORU SPECIAL SURPRISE ✧",
-    headline: "Unakkaga Oru Chinna Magic,",
+    badge: "EN CHELLAM HASSINI-KAGA ✧",
+    headline: "August 4, 2024-la Start Aana Magic,",
     subheadline: "En Chella Hassini ❤️",
-    description: "Sila per vandhaale saadharana naal kooda romba azhaga maaridum. Innikki indha ulagame unna celebrate panna ready-ah irukku di!",
+    description: "Tuition-la first meet aana naal-la irundhu innikki varaikkum, en life-laye romba azhagana chapter nee dhaan di. Innikki indha ulagame unna Rani maadhiri celebrate panna ready-ah irukku!",
     enterButtonText: "UNAKKAGA ORU SURPRISE DI ✦",
-    footerText: "MUDIVE ILLAADHA ANBODA UNAKKAGA CRAFT PANNADHU",
+    footerText: "UN ANGRY BIRD 🐦 KITTENDHU MUDIVE ILLAADHA ANBODA",
   },
 
   countdown: {
     badge: "OVVORU SECOND-UM UNAKKAGA",
     title: "Un Special Day-oda Magic",
-    subtitle: "Un birthday celebration-ku ovvoru second-um nerungitte irukku di.",
-    note: "Midnight varaikkum ingaye iru — unakkaga neraya magic wait pannudhu 💖",
-    celebrationHeadline: "Finally Un Special Day Vandhuruchu! 🎉",
-    celebrationSubtitle: "Wait pannadhu podhum di! Innikki naal muzhukka unakkaga mattum dhaan. Celebration-ah start pannalama!",
+    subtitle: "Un sirippum sandhoshamum eppovum ippadiye irukkanum di, Hassini.",
+    note: "Un dreams ellame nijamaaga, unakku ellame nalladhu nadakka vendikkiren 💖",
+    celebrationHeadline: "Finally Un Special Day Vandhuruchu, Hassini! 🎉",
+    celebrationSubtitle: "Wait pannadhu podhum en chellam! Innikki naal muzhukka unakkaga mattum dhaan — Rani maadhiri celebrate pannalama!",
   },
 
   welcome: {
     greeting: "Happy Birthday,",
-    highlightWord: "En Chellam Dhanushri! ❤️",
+    highlightWord: "En Chellam Hassini! ❤️",
     messageLines: [
-      "Innikki summa oru normal day illa di,",
-      "En manasukku romba special-ana nee porandha naal.",
-      "En life-la ovvoru naalum sirippu, sandhosham, marakka mudiyadha",
-      "azhagana ninaivugal-ah kudutha unakku romba thanks di."
+      "August 4, 2024-la namma story start aachu di,",
+      "Tuition-la first meet-um, angeye sonna en love-um marakka mudiyadhu.",
+      "Happy moments-layum kashtamaana situations-layum en koodave irundha",
+      "en manasukku romba special-ana oruthi nee mattum dhaan di."
     ],
-    closingLine: "Unna maadhiriye un birthday-um romba bright-ah, azhaga irukkanum Hassini. 💖",
-    continueButtonText: "NAMMA NINAIVUGAL-AH PAARU 🦋",
+    closingLine: "Un sirippu dhaan en ulagame bright aagura magic, en chellam. 💖",
+    continueButtonText: "NAMMA NINAIVUGAL THOTTAM PAARU 🦋",
   },
 
   memoryGarden: {
@@ -279,11 +279,26 @@ export const birthdayConfig: BirthdayConfig = {
     correctHeading: "Correct da! 💖",
     wrongHeading: "Aiyoo! Thappu da! 😂",
     perfectScoreTitle: "Angry Bird, nee dhaan indha quiz-oda Queen! 👑❤️",
-    perfectScoreMessage: "8/8! Ella answer-um semma perfect, unna maadhiriye di!",
+    perfectScoreMessage: "9/9! Ella answer-um semma perfect, unna maadhiriye di!",
     imperfectScoreTitle: "Almost correct-ah vandhutta, Angry Bird! 💖",
-    imperfectScoreMessage: "Cute-ah try panna di! Full 8/8 crown vaanga thirumba try pannuriya?",
+    imperfectScoreMessage: "Cute-ah try panna di! Full 9/9 crown vaanga thirumba try pannuriya?",
     retryButtonText: "Thirumba Try Pannu 🔄",
     questions: [
+      {
+        id: 0,
+        question: "Namma love story start aana andha special date enna di, Hassini? 🥹❤️",
+        options: [
+          "July 4, 2024",
+          "August 4, 2024",
+          "September 4, 2024",
+          "December 28, 2024"
+        ],
+        correctIndices: [1],
+        reactionCorrect: "August 4, 2024 — Namma story start aana marakka mudiyadha naal ❤️✨",
+        reactionWrong: "Aiyoo! August 4, 2024 dhaan namma special day, Hassini! 🥹❤️",
+        stickerCorrect: "./assets/sticker_bears.jpg",
+        stickerWrong: "./assets/sticker_crying.jpg",
+      },
       {
         id: 1,
         question: "Naan unna enna nickname-la koopduven?",

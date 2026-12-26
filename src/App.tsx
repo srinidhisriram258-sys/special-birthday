@@ -8,8 +8,11 @@ import { HeaderNav } from './components/HeaderNav';
 import { BunnyFootprints } from './components/BunnyFootprints';
 import { TeddyBear3D } from './components/TeddyBear3D';
 import { Immersive3DUniverse } from './components/Immersive3DUniverse';
+import { FollowButterfly3D } from './components/FollowButterfly3D';
+import { CracklingSparkles } from './components/CracklingSparkles';
 import { LockScreen } from './components/LockScreen';
 import { PinUnlockFireworks } from './components/PinUnlockFireworks';
+import { EntrancePortal3D } from './components/EntrancePortal3D';
 import { Screen1Intro } from './components/Screen1Intro';
 import { Screen2Countdown } from './components/Screen2Countdown';
 import { Screen3Welcome } from './components/Screen3Welcome';
@@ -25,6 +28,7 @@ const Screen6PhotoGallery = lazy(() =>
 export function App() {
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
   const [showUnlockFireworks, setShowUnlockFireworks] = useState<boolean>(false);
+  const [showEntrancePortal, setShowEntrancePortal] = useState<boolean>(false);
   const [currentScreen, setCurrentScreen] = useState<number>(0);
   const [musicStarted, setMusicStarted] = useState<boolean>(false);
   const musicPlayerRef = useRef<MusicPlayerHandle | null>(null);
@@ -43,6 +47,7 @@ export function App() {
   const handleUnlock = () => {
     setIsUnlocked(true);
     setShowUnlockFireworks(true);
+    setShowEntrancePortal(true);
     setCurrentScreen(0);
   };
 
@@ -98,15 +103,18 @@ export function App() {
       )}
       <StarfieldCanvas transparent={isUnlocked} />
 
-      {/* PIN-Unlock Cinematic Fireworks Celebration (before Screen 1 reveals) */}
+      {/* PIN-Unlock Cinematic Fireworks -> 3D Entrance Portal -> Screen 1 */}
       <AnimatePresence>
         {isUnlocked && showUnlockFireworks && (
           <PinUnlockFireworks onComplete={() => setShowUnlockFireworks(false)} />
         )}
+        {isUnlocked && !showUnlockFireworks && showEntrancePortal && (
+          <EntrancePortal3D onEnterWorld={() => setShowEntrancePortal(false)} />
+        )}
       </AnimatePresence>
 
-      {/* 2. Top Navigation Bar (only after unlocking & celebration) */}
-      {isUnlocked && !showUnlockFireworks && (
+      {/* 2. Top Navigation Bar (only after unlocking & portal) */}
+      {isUnlocked && !showUnlockFireworks && !showEntrancePortal && (
         <HeaderNav
           currentScreen={currentScreen}
           totalScreens={totalScreens}
@@ -122,12 +130,16 @@ export function App() {
       {/* 3. Floating Dedicated Music Player */}
       <MusicPlayer ref={musicPlayerRef} started={musicStarted} />
 
-      {/* Immersive Multi-Layer 3D Floating Universe (visible from PIN Lock through Screen 8) */}
-      {!showUnlockFireworks && <Immersive3DUniverse />}
-      {isUnlocked && !showUnlockFireworks && <BunnyFootprints triggerKey={currentScreen} />}
+      {/* Global Crackling Sparkles & Immersive Multi-Layer 3D Floating Universe */}
+      <CracklingSparkles />
+      {!showUnlockFireworks && !showEntrancePortal && <Immersive3DUniverse />}
+      {isUnlocked && !showUnlockFireworks && !showEntrancePortal && <FollowButterfly3D />}
+      {isUnlocked && !showUnlockFireworks && !showEntrancePortal && (
+        <BunnyFootprints triggerKey={currentScreen} />
+      )}
 
       {/* Medium-Size 3D Teddy Bear Companion */}
-      {isUnlocked && !showUnlockFireworks && <TeddyBear3D />}
+      {isUnlocked && !showUnlockFireworks && !showEntrancePortal && <TeddyBear3D />}
 
       {/* 4. Lock Screen Gate OR Active 8-Screen Experience */}
       <main
@@ -150,7 +162,7 @@ export function App() {
             </motion.div>
           ) : (
             <>
-              {!showUnlockFireworks && currentScreen === 0 && (
+              {!showUnlockFireworks && !showEntrancePortal && currentScreen === 0 && (
             <motion.div
               key="screen-0"
               initial={activeTransition.initial}

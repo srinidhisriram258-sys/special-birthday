@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Delete, RotateCcw, Sparkles } from 'lucide-react';
+import { Delete, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { ButterflySvg } from './FloatingButterflies';
 import { fireHeartConfetti } from '../utils/confetti';
 
@@ -11,11 +11,25 @@ interface LockScreenProps {
 
 const SECRET_PIN = '0408';
 
+const DIGIT_ACCENTS: Record<string, string> = {
+  '1': 'border-[#E8C98B]/55 hover:shadow-[0_0_20px_rgba(232,201,139,0.55)]',
+  '2': 'border-[#E8A2B8]/55 hover:shadow-[0_0_20px_rgba(232,162,184,0.55)]',
+  '3': 'border-[#C8CDD5]/55 hover:shadow-[0_0_20px_rgba(200,205,213,0.55)]',
+  '4': 'border-[#A855F7]/55 hover:shadow-[0_0_20px_rgba(168,85,247,0.55)]',
+  '5': 'border-[#60A5FA]/55 hover:shadow-[0_0_20px_rgba(96,165,250,0.55)]',
+  '6': 'border-[#D4AF70]/55 hover:shadow-[0_0_20px_rgba(212,175,112,0.55)]',
+  '7': 'border-[#F472B6]/55 hover:shadow-[0_0_20px_rgba(244,114,182,0.55)]',
+  '8': 'border-[#E8C98B]/60 hover:shadow-[0_0_20px_rgba(232,201,139,0.6)]',
+  '9': 'border-[#C084FC]/55 hover:shadow-[0_0_20px_rgba(192,132,252,0.55)]',
+  '0': 'border-[#F8F6F0]/55 hover:shadow-[0_0_20px_rgba(248,246,240,0.55)]',
+};
+
 export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }) => {
   const [pin, setPin] = useState<string>('');
-  const [status, setStatus] = useState<'locked' | 'error'>('locked');
+  const [status, setStatus] = useState<'locked' | 'error' | 'unlocking'>('locked');
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
   const errorTimerRef = useRef<number | null>(null);
@@ -81,12 +95,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
       if (candidate === SECRET_PIN) {
         unlockedRef.current = true;
         setErrorMsg('');
-        // Trigger audio synchronously inside user gesture & unlock immediately
+        setStatus('unlocking');
+        // Trigger audio synchronously inside user gesture
         onPinSuccess?.();
         if (!reducedMotion) {
           fireHeartConfetti();
         }
-        onUnlock();
+        window.setTimeout(() => {
+          onUnlock();
+        }, reducedMotion ? 120 : 520);
       } else {
         setStatus('error');
         setErrorMsg('Aiyoo! Wrong date da! 😂 Try again!');
@@ -101,10 +118,34 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
     [onPinSuccess, onUnlock, reducedMotion]
   );
 
+  const playCracklingTone = useCallback(() => {
+    if (!soundEnabled) return;
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880 + Math.random() * 240, ctx.currentTime);
+      gain.gain.setValueAtTime(0.05, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.09);
+    } catch {
+      // ignore audio context errors
+    }
+  }, [soundEnabled]);
+
   const handleDigit = useCallback(
     (digit: string) => {
       if (unlockedRef.current || status === 'error') return;
       if (pin.length >= 4) return;
+      playCracklingTone();
       setErrorMsg('');
       const next = pin + digit;
       setPin(next);
@@ -112,7 +153,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
         evaluatePin(next);
       }
     },
-    [evaluatePin, pin, status]
+    [evaluatePin, pin, playCracklingTone, status]
   );
 
   const handleBackspace = useCallback(() => {
@@ -191,25 +232,77 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
         </div>
       )}
 
-      {/* Main 3D Parallax Glassmorphic Lock Card */}
-      <div ref={cardRef} className="relative z-20 max-w-md w-full transition-transform duration-150 ease-out">
+      {/* Main 3D Parallax Glassmorphic Lock Card + Two Giant 3D Heart Royal Doors */}
+      <div ref={cardRef} className="relative z-20 max-w-md w-full transition-transform duration-150 ease-out" style={{ perspective: 1200 }}>
+        {/* Left & Right 3D Royal Doors with Champagne-Gold Borders & Platinum Filigree */}
+        <motion.div
+          animate={status === 'unlocking' && !reducedMotion ? { rotateY: -108, opacity: 0.15 } : { rotateY: 0, opacity: 0.35 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformOrigin: 'left center' }}
+          className="hidden sm:block absolute inset-y-4 -left-3 w-1/2 rounded-l-3xl border-l-2 border-y border-[#D4AF70]/55 bg-gradient-to-r from-[#14110C]/80 to-transparent pointer-events-none"
+          aria-hidden="true"
+        />
+        <motion.div
+          animate={status === 'unlocking' && !reducedMotion ? { rotateY: 108, opacity: 0.15 } : { rotateY: 0, opacity: 0.35 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformOrigin: 'right center' }}
+          className="hidden sm:block absolute inset-y-4 -right-3 w-1/2 rounded-r-3xl border-r-2 border-y border-[#D4AF70]/55 bg-gradient-to-l from-[#14110C]/80 to-transparent pointer-events-none"
+          aria-hidden="true"
+        />
+
         <motion.div
           animate={{
             x: status === 'error' && !reducedMotion ? [0, -10, 10, -8, 8, -4, 4, 0] : 0,
           }}
           transition={{ duration: 0.4 }}
-          className="w-full p-6 sm:p-8 rounded-3xl glass-panel-glow border border-[#D8B18C]/40 shadow-[0_22px_65px_rgba(8,14,34,0.8)] flex flex-col items-center"
+          className="relative w-full p-6 sm:p-8 rounded-3xl glass-panel-glow border border-[#D4AF70]/50 shadow-[0_22px_65px_rgba(0,0,0,0.85)] flex flex-col items-center"
         >
-          {/* 3D Floating Heart with Integrated Glowing Golden Lock */}
+          {/* Optional Key Sound Toggle */}
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((s) => !s)}
+            className="absolute top-4 right-4 p-1.5 rounded-full bg-[#101014]/80 border border-[#C8CDD5]/30 text-[#C8CDD5] hover:text-[#E8C98B] cursor-pointer"
+            title={soundEnabled ? 'Mute key sound' : 'Enable key sparkle sound'}
+            aria-label={soundEnabled ? 'Mute key sound' : 'Enable key sparkle sound'}
+          >
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
+          {/* 3D Floating Heart with Rotating Gold/Platinum Rings & Two Separating Heart Doors */}
           <motion.div
-            animate={reducedMotion ? undefined : { y: [-4, 4, -4] }}
-            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+            animate={
+              status === 'unlocking' && !reducedMotion
+                ? { scale: 1.14, rotateY: 18 }
+                : reducedMotion
+                  ? undefined
+                  : { y: [-4, 4, -4] }
+            }
+            transition={
+              status === 'unlocking'
+                ? { duration: 0.45, ease: [0.16, 1, 0.3, 1] }
+                : { duration: 3.5, repeat: Infinity, ease: 'easeInOut' }
+            }
             className="relative mb-3 flex items-center justify-center"
             style={{
               filter:
-                'drop-shadow(0 0 18px rgba(232, 62, 145, 0.55)) drop-shadow(0 0 10px rgba(216, 177, 140, 0.35))',
+                'drop-shadow(0 0 20px rgba(212, 175, 112, 0.55)) drop-shadow(0 0 12px rgba(200, 205, 213, 0.35))',
             }}
           >
+            {/* Rotating Outer Gold & Platinum Rings */}
+            {!reducedMotion && (
+              <>
+                <motion.span
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
+                  className="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-dashed border-[#D4AF70]/55 pointer-events-none"
+                />
+                <motion.span
+                  animate={{ rotate: -360 }}
+                  transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+                  className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-[#C8CDD5]/40 pointer-events-none"
+                />
+              </>
+            )}
+
             <svg viewBox="0 0 140 130" className="w-22 h-22 sm:w-26 sm:h-26 overflow-visible">
               <defs>
                 <radialGradient id="lockHeartGrad" cx="35%" cy="28%" r="72%">
@@ -247,12 +340,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
               />
 
               <g transform="translate(51, 41)">
-                <path
+                <motion.path
                   d="M 8 20 V 12 A 11 11 0 0 1 30 12 V 20"
                   fill="none"
                   stroke="url(#goldPadlock)"
                   strokeWidth="4.2"
                   strokeLinecap="round"
+                  animate={status === 'unlocking' ? { y: -7, rotate: -18 } : { y: 0, rotate: 0 }}
+                  transition={{ duration: 0.35 }}
+                  style={{ transformOrigin: '8px 20px' }}
                 />
                 <rect
                   x="3"
@@ -261,13 +357,23 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
                   height="25"
                   rx="6"
                   fill="url(#goldPadlock)"
-                  stroke="#FFF4F7"
+                  stroke="#F8F6F0"
                   strokeWidth="1.1"
                 />
-                <circle cx="19" cy="29" r="3" fill="#080E22" />
-                <path d="M 17.5 31 L 20.5 31 L 21.5 38 L 16.5 38 Z" fill="#080E22" />
+                <circle cx="19" cy="29" r="3" fill="#070707" />
+                <path d="M 17.5 31 L 20.5 31 L 21.5 38 L 16.5 38 Z" fill="#070707" />
               </g>
             </svg>
+
+            {/* Two Separating Heart Doors + Emerging Golden Light on Unlock */}
+            {status === 'unlocking' && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: [0, 1, 0.9], scale: [0.6, 1.45, 1.8] }}
+                transition={{ duration: 0.5 }}
+                className="absolute inset-0 rounded-full bg-radial from-[#F3DCAA]/80 via-[#D4AF70]/40 to-transparent pointer-events-none"
+              />
+            )}
           </motion.div>
 
           {/* Locked Title & Instructions */}
@@ -288,7 +394,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
             Enter the date our beautiful story began.
           </p>
 
-          {/* 4 Premium PIN Indicators */}
+          {/* 4 Premium PIN Indicators with Golden Light Pulses */}
           <div className="flex items-center justify-center gap-3.5 sm:gap-4 mb-3" aria-label="PIN progress">
             {[0, 1, 2, 3].map((slot) => {
               const isFilled = slot < pin.length;
@@ -301,14 +407,14 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
                     isErr
                       ? 'bg-rose-500/25 border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.6)] scale-105'
                       : isFilled
-                      ? 'bg-gradient-to-br from-[#E83E91]/35 to-[#D8B18C]/25 border-[#D8B18C]/75 shadow-[0_0_16px_rgba(232,62,145,0.45)] scale-105'
-                      : 'bg-[#080E22]/60 border-[#D8B18C]/25'
+                      ? 'bg-gradient-to-br from-[#E8C98B]/35 to-[#D4AF70]/20 border-[#E8C98B] shadow-[0_0_18px_rgba(212,175,112,0.65)] scale-105'
+                      : 'bg-[#070707]/70 border-[#D4AF70]/30'
                   }`}
                 >
                   {isFilled ? (
-                    <span className="text-base sm:text-lg">💖</span>
+                    <span className="text-base sm:text-lg animate-pulse">💛</span>
                   ) : (
-                    <span className="w-2 h-2 rounded-full bg-[#D8B18C]/35" />
+                    <span className="w-2 h-2 rounded-full bg-[#C8CDD5]/40" />
                   )}
                 </div>
               );
@@ -332,7 +438,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
             </AnimatePresence>
           </div>
 
-          {/* Custom 3D Glass Numeric Keypad */}
+          {/* Custom 3D Royal Gold & Platinum Numeric Keypad with Individual Digit Glows */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full max-w-[270px] sm:max-w-[290px]">
             {keypadDigits.map((digit) => (
               <motion.button
@@ -340,7 +446,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
                 type="button"
                 onClick={() => handleDigit(digit)}
                 whileTap={{ scale: 0.92, y: 2 }}
-                className="h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-white/12 to-white/4 border border-[#D8B18C]/30 hover:border-[#D8B18C]/70 text-[#FFF4F7] font-royal text-lg sm:text-xl font-semibold shadow-[0_5px_12px_rgba(8,14,34,0.5)] hover:shadow-[0_0_18px_rgba(232,62,145,0.38)] transition-colors cursor-pointer touch-manipulation"
+                className={`h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-[#1A1A22]/90 to-[#070707]/95 border text-[#F8F6F0] font-royal text-lg sm:text-xl font-semibold shadow-[0_6px_14px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(200,205,213,0.2)] transition-all cursor-pointer touch-manipulation ${DIGIT_ACCENTS[digit] || 'border-[#D4AF70]/40'}`}
               >
                 {digit}
               </motion.button>
@@ -351,7 +457,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
               onClick={handleClear}
               whileTap={{ scale: 0.92, y: 2 }}
               aria-label="Clear PIN"
-              className="h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-white/10 to-white/3 border border-[#D8B18C]/25 hover:border-[#D8B18C]/60 text-[#F5A6C8] hover:text-white flex items-center justify-center gap-1 text-xs font-semibold tracking-wider uppercase shadow-[0_5px_12px_rgba(8,14,34,0.45)] transition-colors cursor-pointer touch-manipulation"
+              className="h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-[#1A1A22]/85 to-[#070707]/95 border border-[#C8CDD5]/35 hover:border-[#E8C98B] text-[#C8CDD5] hover:text-[#E8C98B] flex items-center justify-center gap-1 text-xs font-semibold tracking-wider uppercase shadow-[0_6px_14px_rgba(0,0,0,0.65)] transition-colors cursor-pointer touch-manipulation"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Clear</span>
@@ -361,7 +467,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
               type="button"
               onClick={() => handleDigit('0')}
               whileTap={{ scale: 0.92, y: 2 }}
-              className="h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-white/12 to-white/4 border border-[#D8B18C]/30 hover:border-[#D8B18C]/70 text-[#FFF4F7] font-royal text-lg sm:text-xl font-semibold shadow-[0_5px_12px_rgba(8,14,34,0.5)] hover:shadow-[0_0_18px_rgba(232,62,145,0.38)] transition-colors cursor-pointer touch-manipulation"
+              className="h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-[#1A1A22]/90 to-[#070707]/95 border border-[#D4AF70]/40 hover:border-[#E8C98B] text-[#F8F6F0] font-royal text-lg sm:text-xl font-semibold shadow-[0_6px_14px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(200,205,213,0.2)] hover:shadow-[0_0_18px_rgba(212,175,112,0.45)] transition-colors cursor-pointer touch-manipulation"
             >
               0
             </motion.button>
@@ -371,7 +477,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
               onClick={handleBackspace}
               whileTap={{ scale: 0.92, y: 2 }}
               aria-label="Backspace"
-              className="h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-white/10 to-white/3 border border-[#D8B18C]/25 hover:border-[#D8B18C]/60 text-[#F5A6C8] hover:text-white flex items-center justify-center shadow-[0_5px_12px_rgba(8,14,34,0.45)] transition-colors cursor-pointer touch-manipulation"
+              className="h-12 sm:h-14 rounded-2xl bg-gradient-to-b from-[#1A1A22]/85 to-[#070707]/95 border border-[#C8CDD5]/35 hover:border-[#E8C98B] text-[#C8CDD5] hover:text-[#E8C98B] flex items-center justify-center shadow-[0_6px_14px_rgba(0,0,0,0.65)] transition-colors cursor-pointer touch-manipulation"
             >
               <Delete className="w-5 h-5" />
             </motion.button>

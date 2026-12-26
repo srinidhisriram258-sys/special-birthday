@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Clock, Heart, ArrowRight, PartyPopper } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
 import { fireHeartConfetti } from '../utils/confetti';
+import { WishFountain3D } from './WishFountain3D';
 
 interface Screen2CountdownProps {
   onContinue: () => void;
@@ -127,6 +128,8 @@ export const Screen2Countdown: React.FC<Screen2CountdownProps> = ({ onContinue }
           <span>{timeLeft.isExpired ? "CELEBRATE PANNALAMA! 🎉" : "CELEBRATION-KU POALAMA ✦"}</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </motion.button>
+
+        <WishFountain3D />
       </motion.div>
     </div>
   );

@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, X, Sparkles, ArrowRight, Heart } from 'lucid
 import { birthdayConfig } from '../config/birthday';
 import type { GalleryPhoto } from '../config/birthday';
 import { LotusBloom } from './LotusBloom';
+import { HologramMemoryProjector3D } from './HologramMemoryProjector3D';
+import { HeartPuzzle3D } from './HeartPuzzle3D';
 
 interface Screen6PhotoGalleryProps {
   onContinue: () => void;
@@ -264,6 +266,12 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Hologram Projector & Heart Puzzle */}
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+          <HologramMemoryProjector3D />
+          <HeartPuzzle3D />
+        </div>
 
         {/* Continue to Screen 7 */}
         <button

@@ -8,10 +8,17 @@ interface MiniHeart {
   y: number;
 }
 
+const TEDDY_MESSAGES = [
+  'En Hassini happy-ah irukkanum! ❤️',
+  'Konjam sirichu paaru di! 🥹',
+  'Unakku indha teddy oru chinna hug anuppudhu! 🧸',
+];
+
 export const TeddyBear3D: React.FC = () => {
   const [isBouncing, setIsBouncing] = useState<boolean>(false);
   const [isWaving, setIsWaving] = useState<boolean>(false);
   const [showBubble, setShowBubble] = useState<boolean>(false);
+  const [msgIndex, setMsgIndex] = useState<number>(0);
   const [animPaused, setAnimPaused] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [hearts, setHearts] = useState<MiniHeart[]>([]);
@@ -83,6 +90,7 @@ export const TeddyBear3D: React.FC = () => {
     const now = Date.now();
     if (now - lastBubbleTimeRef.current > 3500) {
       lastBubbleTimeRef.current = now;
+      setMsgIndex((prev) => (prev + 1) % TEDDY_MESSAGES.length);
       setShowBubble(true);
       if (bubbleTimerRef.current) clearTimeout(bubbleTimerRef.current);
       bubbleTimerRef.current = window.setTimeout(() => {
@@ -109,9 +117,9 @@ export const TeddyBear3D: React.FC = () => {
             initial={{ opacity: 0, y: 8, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.92 }}
-            className="mb-1.5 mr-2 px-3 py-1.5 rounded-2xl rounded-br-sm bg-[#101C3C]/90 backdrop-blur-md border border-[#D8B18C]/50 text-[#FFF4F7] text-[11px] sm:text-xs font-medium shadow-[0_8px_24px_rgba(8,14,34,0.65)] whitespace-nowrap"
+            className="mb-1.5 mr-2 px-3 py-1.5 rounded-2xl rounded-br-sm bg-[#101014]/95 backdrop-blur-md border border-[#D4AF70]/55 text-[#F8F6F0] text-[11px] sm:text-xs font-medium shadow-[0_8px_24px_rgba(0,0,0,0.75)] whitespace-nowrap"
           >
-            Unakkaga oru chinna hug, chellam! 🧸❤️
+            {TEDDY_MESSAGES[msgIndex]}
           </motion.div>
         )}
       </AnimatePresence>
