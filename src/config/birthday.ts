@@ -491,16 +491,17 @@ export const birthdayConfig: BirthdayConfig = {
   letter: {
     jarTitle: "Unakkaga Oru Secret Letter...",
     jarPrompt: "Indha magic jar-ah tap panni un letter-ah open pannu di 💖",
-    salutation: "En chella Hassini-ku ❤️",
+    salutation: "My Dear Hassini ❤️,",
     paragraphs: [
-      "Innikki un special day di, aana unmaiya sollanumna naan dhaan romba lucky-nu thonudhu — yenna unna maadhiri oru azhagana, nalla manasu konda oruthi en life-la irukka.",
-      "Namma pesina ovvoru pechum, kattupadutha mudiyama siricha ovvoru sirippum, amaithiya irundha ovvoru nimishamum en ulagathaye romba azhaga maathirukku di.",
-      "Nee enga ponaalum anga oru warmth kondu varuva. Un anbum, nee enna purinjikira vidhamum en manasukku romba special-ana oru varam.",
-      "Indha birthday-la unakku mudive illaadha sandhosham, nalla aarokkiyam, dhairiyamaana kanavugal ellam niraiveranum-nu manasaara vendikkiren.",
-      "Life enga kootittu ponaalum, innikki mattum illa eppovume nee en manasukku romba special-ah, romba anba iruppa-nu marandhuraadha di."
+      "Namma love journey August 4, 2024-la start aachu. Andha time-la unna romba pudikkum. Rendu perum neraya pesuvom. Namma first meet tuition-la dhaan nadandhuchu. Unkitta love sonnadhu kooda tuition-la dhaan.",
+      "Evlo kastamaana situation-ah irundhaalum unna paatha odaney enakku happy-ah aagidum. En life-la ella situation-layum nee en kooda irundhirukka. Namma rendu perum neraya sanda pottirukkom. Aana evlo sanda vandhaalum naan dhaan thirumba vandhu unkitta pesuven. Nee evlo sanda pottalum vandhu pesa maatta. Aana adhellam thaandi unna enakku romba pudikkum.",
+      "En kooda irukkuradhukkaga nee evlo naal wait pannirukka. Unakkaga naan neraya kashtangalaiyum santhoshangalaiyum experience pannirukken. Naan evlo kashtapattalum unna happy-ah vechu paathukkanum-ngradhu dhaan en aasai.",
+      "Ennala un family-ku endha kashtamum vara koodaadhu. Evlo situations vandhaalum adhai thairiyama face panni namma love-ah kaapathikkanum. Love-la kashtapattu oruthar kidaikkuradhu dhaan oru azhagana feeling. Andha maadhiri nee enakku kidaicha oru God's Gift.",
+      "Yaarukku unna pudikkalanaalum parava illa. Enakku unna eppovume pudikkum. Unna mattum dhaan love pannitu iruppen. Unakku appuram innoru love en life-la kandippa illa. Nee evlo hurt pannalum unna vittu poga enakku manasu varaadhu. Un koodave irukkanum-ngradhu dhaan en aasai.",
+      "Unakkaga enna venaalum panna ready-ah irukken. En life-la nee irukkuradhukkaaga naan romba happy. Unna eppovume happy-ah paathukkanum. Unakku enna pudichirundha en koodave iru. Unna oru Rani maadhiri paathuppen. Yaarukkagavum unna vittu kudukka maatten."
     ],
-    closing: "Happy Birthday, en chella Hassini, muzhu manasoda unakkaga.",
-    signature: "Eppovum Unnoda Dhaan ♡",
+    closing: "Once again, Happy Birthday my Hassini! ❤️",
+    signature: "Forever yours,\nUn Angry Bird 🐦❤️",
     skipButtonText: "SKIP PANNU",
     replayButtonText: "LOVE LOOP 💖",
   },

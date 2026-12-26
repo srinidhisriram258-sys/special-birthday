@@ -330,26 +330,60 @@ export const Screen5SurpriseQuiz: React.FC<Screen5SurpriseQuizProps> = ({ onCont
         </motion.div>
       )}
 
-      {/* PHASE 3: Quiz Final Score & Queen Celebration */}
+      {/* PHASE 3: Quiz Final Score & Royal Love Message */}
       {mode === 'quiz_result' && (
         <motion.div
           key="result-phase"
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.9 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-30 max-w-lg w-full p-6 sm:p-10 rounded-3xl glass-panel-glow border border-pink-500/45 shadow-[0_0_90px_rgba(255,42,141,0.35)] flex flex-col items-center"
+          initial={{ opacity: 0, scale: 0.92, y: 14 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.92 }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-30 max-w-xl w-full p-6 sm:p-10 rounded-3xl glass-panel-glow border border-[#D4AF70]/55 shadow-[0_0_90px_rgba(212,175,112,0.28)] flex flex-col items-center overflow-hidden"
         >
+          {/* Subtle Floating Gold Hearts & Sparkles */}
+          {!reducedMotion && (
+            <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+              <motion.span
+                animate={{ y: [0, -14, 0], opacity: [0.45, 0.9, 0.45] }}
+                transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute top-5 left-6 text-sm text-[#E8C98B]"
+              >
+                ✦
+              </motion.span>
+              <motion.span
+                animate={{ y: [0, -12, 0], opacity: [0.4, 0.85, 0.4] }}
+                transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
+                className="absolute top-6 right-7 text-sm text-[#D4AF70]"
+              >
+                💛
+              </motion.span>
+              <motion.span
+                animate={{ y: [0, -10, 0], opacity: [0.35, 0.8, 0.35] }}
+                transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
+                className="absolute bottom-20 left-8 text-xs text-[#C8CDD5]"
+              >
+                ✧
+              </motion.span>
+              <motion.span
+                animate={{ y: [0, -12, 0], opacity: [0.4, 0.85, 0.4] }}
+                transition={{ duration: 4.0, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+                className="absolute bottom-20 right-8 text-xs text-[#E8A2B8]"
+              >
+                ❤️
+              </motion.span>
+            </div>
+          )}
+
           {isPerfectScore ? (
             <motion.div
               animate={reducedMotion ? undefined : { y: [-4, 4, -4], rotate: [-4, 4, -4] }}
               transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-              className="mb-3 inline-flex items-center justify-center p-3.5 rounded-full bg-amber-400/20 border border-amber-300/50 shadow-[0_0_30px_rgba(245,208,97,0.55)]"
+              className="mb-3 inline-flex items-center justify-center p-3.5 rounded-full bg-[#D4AF70]/20 border border-[#E8C98B]/55 shadow-[0_0_30px_rgba(212,175,112,0.45)]"
             >
-              <Crown className="w-9 h-9 sm:w-10 sm:h-10 text-amber-300" />
+              <Crown className="w-9 h-9 sm:w-10 sm:h-10 text-[#E8C98B]" />
             </motion.div>
           ) : (
-            <div className="mb-3 w-24 h-24 rounded-2xl overflow-hidden border-2 border-pink-500/40 shadow-[0_0_20px_rgba(255,42,141,0.3)]">
+            <div className="mb-3 w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#D4AF70]/50 shadow-[0_0_20px_rgba(212,175,112,0.3)]">
               <img
                 src="./assets/sticker_bears.jpg"
                 alt="Cute bears sticker"
@@ -359,7 +393,7 @@ export const Screen5SurpriseQuiz: React.FC<Screen5SurpriseQuizProps> = ({ onCont
           )}
 
           {/* Score Pill */}
-          <div className="mb-3 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-xs font-bold tracking-[0.15em] text-pink-200 uppercase">
+          <div className="mb-3 inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#101014]/85 border border-[#D4AF70]/45 text-xs font-bold tracking-[0.15em] text-[#E8C98B] uppercase">
             <span>
               Final Score: {score} / {totalQuestions}
             </span>
@@ -372,24 +406,38 @@ export const Screen5SurpriseQuiz: React.FC<Screen5SurpriseQuizProps> = ({ onCont
             </p>
           )}
 
-          <h2 className="font-serif-title text-2xl sm:text-3xl font-bold text-white mb-3 leading-snug">
+          <h2 className="font-serif-title text-2xl sm:text-3xl font-bold text-[#F8F6F0] mb-4 leading-snug">
             {isPerfectScore
               ? birthdayConfig.quiz.perfectScoreTitle
               : birthdayConfig.quiz.imperfectScoreTitle}
           </h2>
 
-          <p className="text-xs sm:text-sm text-pink-100/85 font-light mb-7 max-w-sm leading-relaxed">
-            {isPerfectScore
-              ? birthdayConfig.quiz.perfectScoreMessage
-              : birthdayConfig.quiz.imperfectScoreMessage}
-          </p>
+          {/* Exact Personal Quiz Completion Message with August 4, 2024 & my Hassini Highlights */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.8 }}
+            className="mb-7 px-5 py-4 rounded-2xl bg-[#070707]/70 border border-[#D4AF70]/40 shadow-[inset_0_1px_1px_rgba(200,205,213,0.2)] max-w-md"
+          >
+            <p className="font-handwriting text-xl sm:text-2xl text-[#F8F6F0] leading-relaxed">
+              Hassini, namma journey perfect-ah irundhadhilla… sandaigalum, kastangalum neraya irundhuchu. Aana ella situation-layum enakku venumnu thonunadhu nee mattum dhaan.{' '}
+              <span className="text-[#E8C98B] font-bold drop-shadow-[0_0_10px_rgba(212,175,112,0.75)]">
+                August 4, 2024
+              </span>
+              -la start aana indha story, enakku eppovum special. Happy Birthday,{' '}
+              <span className="text-[#E8C98B] font-bold drop-shadow-[0_0_10px_rgba(212,175,112,0.75)]">
+                my Hassini
+              </span>
+              ! ❤️
+            </p>
+          </motion.div>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
             <motion.button
               onClick={handleRetryQuiz}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-pink-100 text-xs sm:text-sm font-semibold tracking-wider transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full btn-platinum-silver text-xs sm:text-sm font-semibold tracking-wider cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>{birthdayConfig.quiz.retryButtonText}</span>
@@ -402,7 +450,7 @@ export const Screen5SurpriseQuiz: React.FC<Screen5SurpriseQuizProps> = ({ onCont
               }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.96 }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full btn-neon-pink font-semibold text-xs sm:text-sm tracking-[0.15em] text-white shadow-xl"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full btn-neon-pink font-semibold text-xs sm:text-sm tracking-[0.15em] shadow-xl cursor-pointer"
             >
               <span>{birthdayConfig.quiz.finishButtonText}</span>
               <ArrowRight className="w-4 h-4" />

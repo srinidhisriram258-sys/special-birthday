@@ -101,25 +101,34 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
         </motion.div>
       )}
 
-      {/* STEP 8B: Letter Reading with Typewriter Effect */}
+      {/* STEP 8B: Royal Handwritten Love Journey Letter */}
       {mode === 'letter' && (
         <motion.div
           key="letter-phase"
-          initial={{ opacity: 0, y: 25, scale: 0.95 }}
+          initial={{ opacity: 0, y: 28, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -25, scale: 0.95 }}
-          className="relative z-10 max-w-xl w-full p-5 sm:p-8 rounded-3xl bg-white/95 text-slate-800 shadow-[0_25px_80px_rgba(0,0,0,0.8),0_0_60px_rgba(255,42,141,0.5)] border-2 border-pink-300/60 flex flex-col text-left"
+          exit={{ opacity: 0, y: -24, scale: 0.95 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 max-w-2xl w-full p-5 sm:p-8 rounded-3xl glass-panel-glow border-2 border-[#D4AF70]/55 shadow-[0_28px_90px_rgba(0,0,0,0.85),0_0_55px_rgba(212,175,112,0.22)] flex flex-col text-left overflow-hidden"
         >
-          {/* Header row with SKIP pill button matching video */}
-          <div className="flex items-center justify-between pb-3 border-b border-pink-200/60 mb-3">
-            <span className="font-handwriting text-2xl sm:text-3xl text-pink-700 font-bold">
+          {/* Subtle Floating Gold Sparkles & Hearts inside Letter */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+            <span className="absolute top-3 right-12 text-xs text-[#E8C98B]/60 animate-pulse">✦</span>
+            <span className="absolute bottom-14 right-6 text-xs text-[#E8A2B8]/60 animate-pulse">💛</span>
+            <span className="absolute bottom-4 left-6 text-xs text-[#C8CDD5]/50 animate-pulse">✧</span>
+          </div>
+
+          {/* Header row with SKIP pill button */}
+          <div className="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF70]/35 mb-4">
+            <span className="font-handwriting text-2xl sm:text-3xl text-[#E8C98B] font-bold drop-shadow-[0_0_12px_rgba(212,175,112,0.5)]">
               {birthdayConfig.letter.salutation}
             </span>
 
             {!isTypingDone && (
               <button
+                type="button"
                 onClick={handleSkipTyping}
-                className="flex items-center gap-1 px-3 py-1 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 text-[11px] font-bold tracking-wider uppercase transition-colors"
+                className="flex items-center gap-1 px-3 py-1 rounded-full btn-platinum-silver text-[11px] font-bold tracking-wider uppercase cursor-pointer shrink-0"
                 title="Skip typing animation"
               >
                 <span>{birthdayConfig.letter.skipButtonText}</span>
@@ -128,39 +137,52 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
             )}
           </div>
 
-          {/* Letter Content with Typewriter / Scroll Area */}
-          <div className="max-h-[46vh] sm:max-h-[50vh] overflow-y-auto pr-2 space-y-3 font-handwriting text-lg sm:text-xl text-slate-700 leading-relaxed">
+          {/* Letter Content with Typewriter / Mobile-Friendly Scroll Area */}
+          <div className="relative z-10 max-h-[52vh] sm:max-h-[56vh] overflow-y-auto overscroll-contain pr-2 pb-2 space-y-3.5 font-handwriting text-lg sm:text-xl text-[#F8F6F0] leading-relaxed">
             {fullLetterText.slice(0, displayedTextLength).split('\n\n').map((para, idx) => (
               <p key={idx}>{para}</p>
             ))}
-            {!isTypingDone && <span className="inline-block w-1.5 h-4 bg-pink-500 animate-pulse ml-0.5" />}
+            {!isTypingDone && (
+              <span className="inline-block w-1.5 h-5 bg-[#E8C98B] animate-pulse ml-0.5 align-middle" />
+            )}
           </div>
 
-          {/* Letter Closing */}
+          {/* Letter Closing + Closing Heart Animation */}
           {isTypingDone && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="mt-4 pt-3 border-t border-pink-200/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+              className="relative z-10 mt-4 pt-4 border-t border-[#D4AF70]/35 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
             >
-              <div>
-                <p className="font-handwriting text-xl text-pink-600 font-semibold">
+              <div className="space-y-1">
+                <p className="font-handwriting text-xl sm:text-2xl text-[#E8C98B] font-semibold">
                   {birthdayConfig.letter.closing}
                 </p>
-                <p className="font-royal text-xs tracking-widest text-slate-500 uppercase">
-                  {birthdayConfig.letter.signature}
-                </p>
+                <div className="flex items-center gap-2">
+                  <p className="font-serif-title text-xs sm:text-sm tracking-wide text-[#C8CDD5] whitespace-pre-line">
+                    {birthdayConfig.letter.signature}
+                  </p>
+                  <motion.span
+                    animate={{ scale: [1, 1.25, 1] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                    className="inline-flex items-center justify-center text-[#E8A2B8] drop-shadow-[0_0_10px_rgba(232,162,184,0.8)]"
+                    aria-hidden="true"
+                  >
+                    <Heart className="w-4 h-4 fill-[#E8A2B8]" />
+                  </motion.span>
+                </div>
               </div>
 
-              {/* Love Loop Button matching video */}
+              {/* Love Loop Button */}
               <motion.button
+                type="button"
                 onClick={handleProceedToGrandFinale}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full btn-neon-pink font-semibold text-xs tracking-[0.15em] text-white shadow-lg"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full btn-neon-pink font-semibold text-xs tracking-[0.15em] shadow-lg cursor-pointer shrink-0"
               >
-                <Heart className="w-3.5 h-3.5 text-white fill-white" />
+                <Heart className="w-3.5 h-3.5 fill-current" />
                 <span>{birthdayConfig.letter.replayButtonText}</span>
               </motion.button>
             </motion.div>

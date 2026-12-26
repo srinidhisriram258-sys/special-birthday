@@ -266,16 +266,14 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
         </AnimatePresence>
 
         {/* Continue to Screen 7 */}
-        <motion.button
+        <button
           type="button"
           onClick={onContinue}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.96 }}
-          className="mt-2 mb-20 sm:mb-2 group inline-flex items-center gap-2.5 px-6 sm:px-7 py-2.5 sm:py-3 rounded-full btn-neon-pink font-semibold text-[11px] sm:text-sm tracking-[0.15em] text-white shadow-xl cursor-pointer"
+          className="relative z-30 mt-2 mb-24 sm:mb-2 group inline-flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full btn-neon-pink font-semibold text-[11px] sm:text-sm tracking-[0.12em] shadow-xl cursor-pointer touch-manipulation pointer-events-auto"
         >
-          <span>UNAKKAGA IRUKKURA GIFT-AH OPEN PANNU DI! 🎁</span>
+          <span>GIFT-AH OPEN PANNU DI! 🎁</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-        </motion.button>
+        </button>
       </motion.div>
 
       {/* Borderless Full-Screen Photo Viewer (Portaled above fixed MusicPlayer & Teddy) */}
