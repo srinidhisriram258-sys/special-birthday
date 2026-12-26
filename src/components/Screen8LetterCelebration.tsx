@@ -6,6 +6,28 @@ import { FireworksCanvas } from './FireworksCanvas';
 import { fireGrandCelebration, fireHeartConfetti } from '../utils/confetti';
 import { ButterflySvg } from './FloatingButterflies';
 
+const HIGHLIGHT_PHRASES = [
+  'August 4, 2024',
+  'tuition-la',
+  "God's Gift",
+  'Rani maadhiri',
+  'my Hassini',
+];
+
+function renderHighlightedParagraph(text: string): React.ReactNode {
+  const pattern = new RegExp(`(${HIGHLIGHT_PHRASES.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
+  const parts = text.split(pattern);
+  return parts.map((part, i) =>
+    HIGHLIGHT_PHRASES.includes(part) ? (
+      <span key={i} className="text-[#E8C98B] font-semibold">
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  );
+}
+
 interface Screen8LetterCelebrationProps {
   onReplay: () => void;
 }
@@ -120,7 +142,7 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
 
           {/* Header row with SKIP pill button */}
           <div className="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-[#D4AF70]/35 mb-4">
-            <span className="font-handwriting text-2xl sm:text-3xl text-[#E8C98B] font-bold drop-shadow-[0_0_12px_rgba(212,175,112,0.5)]">
+            <span className="font-serif-title text-xl sm:text-2xl text-[#E8C98B] font-bold tracking-wide drop-shadow-[0_0_12px_rgba(212,175,112,0.5)]">
               {birthdayConfig.letter.salutation}
             </span>
 
@@ -137,10 +159,10 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
             )}
           </div>
 
-          {/* Letter Content with Typewriter / Mobile-Friendly Scroll Area */}
-          <div className="relative z-10 max-h-[52vh] sm:max-h-[56vh] overflow-y-auto overscroll-contain pr-2 pb-2 space-y-3.5 font-handwriting text-lg sm:text-xl text-[#F8F6F0] leading-relaxed">
+          {/* Letter Content: Lora Medium + Bright Diamond White + Champagne Gold Highlights */}
+          <div className="relative z-10 max-h-[52vh] sm:max-h-[56vh] overflow-y-auto overscroll-contain pr-2 pb-2 space-y-4 font-letter-body font-medium text-[15.5px] sm:text-[17.5px] text-[#F8F6F0] leading-[1.85]">
             {fullLetterText.slice(0, displayedTextLength).split('\n\n').map((para, idx) => (
-              <p key={idx}>{para}</p>
+              <p key={idx}>{renderHighlightedParagraph(para)}</p>
             ))}
             {!isTypingDone && (
               <span className="inline-block w-1.5 h-5 bg-[#E8C98B] animate-pulse ml-0.5 align-middle" />
@@ -190,45 +212,79 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
         </motion.div>
       )}
 
-      {/* STEP 8C: Grand Birthday Finale Screen */}
+      {/* STEP 8C: Grand Birthday Finale Screen — Royal 3D Heart & Petal Celebration */}
       {mode === 'grand_finale' && (
         <motion.div
           key="finale-phase"
-          initial={{ opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-30 max-w-2xl w-full p-6 sm:p-10 md:p-12 rounded-3xl glass-panel-glow border-2 border-pink-400/60 shadow-[0_0_100px_rgba(255,42,141,0.4)] flex flex-col items-center"
+          initial={{ opacity: 0, scale: 0.88, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-30 max-w-2xl w-full p-6 sm:p-10 md:p-12 rounded-3xl glass-panel-glow border-2 border-[#D4AF70]/55 shadow-[0_28px_100px_rgba(0,0,0,0.85),0_0_65px_rgba(212,175,112,0.25)] flex flex-col items-center overflow-hidden"
+          style={{ perspective: 1000 }}
         >
-          {/* Crown */}
-          <motion.div
-            animate={{ y: [-5, 5, -5], rotate: [0, 5, -5, 0] }}
-            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="mb-3 inline-flex items-center justify-center p-3 rounded-full bg-amber-400/20 border border-amber-300/40 shadow-[0_0_30px_rgba(245,208,97,0.5)]"
-          >
-            <Crown className="w-8 h-8 sm:w-10 sm:h-10 text-amber-300" />
-          </motion.div>
+          {/* Glowing 3D Heart Formation */}
+          <div className="relative flex items-center justify-center gap-3 sm:gap-4 mb-3">
+            <motion.span
+              animate={{ y: [-3, 3, -3], rotateY: [0, 20, 0] }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+              className="text-sm text-[#C8CDD5] drop-shadow-[0_0_10px_rgba(200,205,213,0.7)]"
+            >
+              🤍
+            </motion.span>
+            <motion.span
+              animate={{ y: [3, -4, 3], scale: [1, 1.15, 1] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+              className="text-lg text-[#E8A2B8] drop-shadow-[0_0_12px_rgba(232,162,184,0.8)]"
+            >
+              💖
+            </motion.span>
 
-          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.25em] text-pink-300 uppercase mb-2">
+            {/* Central Royal Crown */}
+            <motion.div
+              animate={{ y: [-5, 5, -5], rotate: [0, 4, -4, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              className="inline-flex items-center justify-center p-3 rounded-full bg-[#D4AF70]/20 border border-[#E8C98B]/55 shadow-[0_0_30px_rgba(212,175,112,0.5)]"
+            >
+              <Crown className="w-8 h-8 sm:w-10 sm:h-10 text-[#E8C98B]" />
+            </motion.div>
+
+            <motion.span
+              animate={{ y: [3, -4, 3], scale: [1, 1.15, 1] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+              className="text-lg text-[#E8C98B] drop-shadow-[0_0_12px_rgba(212,175,112,0.8)]"
+            >
+              💛
+            </motion.span>
+            <motion.span
+              animate={{ y: [-3, 3, -3], rotateY: [0, -20, 0] }}
+              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+              className="text-sm text-[#C8CDD5] drop-shadow-[0_0_10px_rgba(200,205,213,0.7)]"
+            >
+              🤍
+            </motion.span>
+          </div>
+
+          <p className="text-[11px] sm:text-xs font-semibold tracking-[0.25em] text-[#C8CDD5] uppercase mb-2">
             ✦ CELEBRATING YOU FOREVER ✦
           </p>
 
-          <h2 className="font-cursive text-4xl sm:text-6xl md:text-7xl text-neon-pink font-normal mb-1 leading-none">
+          <h2 className="font-cursive text-4xl sm:text-6xl md:text-7xl text-neon-gold font-normal mb-1 leading-none">
             {birthdayConfig.celebration.title}
           </h2>
 
-          <h3 className="font-serif-title text-xl sm:text-3xl md:text-4xl text-white font-bold mb-3 drop-shadow-[0_0_20px_rgba(255,42,141,0.6)]">
+          <h3 className="font-serif-title text-xl sm:text-3xl md:text-4xl text-[#F8F6F0] font-bold mb-3 drop-shadow-[0_0_20px_rgba(212,175,112,0.45)]">
             {birthdayConfig.celebration.recipientHighlight}
           </h3>
 
-          <p className="text-xs sm:text-base text-pink-100/90 font-light max-w-lg mb-6 leading-relaxed">
+          <p className="font-letter-body text-sm sm:text-base text-[#F8F6F0]/90 font-medium max-w-lg mb-6 leading-relaxed">
             {birthdayConfig.celebration.message}
           </p>
 
-          {/* Floating celebratory butterflies */}
+          {/* Platinum-Silver, Champagne-Gold & Soft Rose Butterflies */}
           <div className="flex items-center gap-4 sm:gap-6 mb-6">
-            <ButterflySvg color="#ff2a8d" size={36} />
-            <ButterflySvg color="#ffd700" size={42} />
-            <ButterflySvg color="#c77dff" size={36} />
+            <ButterflySvg color="#C8CDD5" size={34} />
+            <ButterflySvg color="#E8C98B" size={42} />
+            <ButterflySvg color="#E8A2B8" size={34} />
           </div>
 
           {/* Replay Experience Button */}

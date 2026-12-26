@@ -70,6 +70,10 @@
   font-family: 'Cinzel', serif;
 }
 
+.font-letter-body {
+  font-family: 'Lora', 'Playfair Display', Georgia, serif;
+}
+
 /* Luxury Royal Black, Champagne Gold & Platinum Silver Glassmorphism */
 .glass-panel {
   background: linear-gradient(145deg, rgba(16, 16, 20, 0.58) 0%, rgba(7, 7, 7, 0.72) 100%);

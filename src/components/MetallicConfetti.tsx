@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
-type ConfettiShape = 'foil-rect' | 'silver-strip' | 'diamond' | 'star' | 'heart' | 'curl';
+type ConfettiShape = 'petal-rose' | 'petal-gold' | 'diamond' | 'star' | 'heart' | 'sparkle';
 
 interface ConfettiPiece {
   id: number;
@@ -19,7 +19,7 @@ interface MetallicConfettiProps {
   zIndexClass?: string;
 }
 
-const SHAPES: ConfettiShape[] = ['foil-rect', 'silver-strip', 'diamond', 'star', 'heart', 'curl'];
+const SHAPES: ConfettiShape[] = ['petal-rose', 'diamond', 'heart', 'petal-gold', 'star', 'sparkle'];
 const COLORS = ['#D4AF70', '#E8C98B', '#C8CDD5', '#F8F6F0', '#E8A2B8'];
 
 export const MetallicConfetti: React.FC<MetallicConfettiProps> = ({
@@ -83,23 +83,23 @@ export const MetallicConfetti: React.FC<MetallicConfettiProps> = ({
             } as React.CSSProperties
           }
         >
-          {p.shape === 'foil-rect' && (
-            <span
-              className="block w-2.5 h-1.5 rounded-[1px]"
-              style={{
-                background: 'linear-gradient(135deg, #F3DCAA, #D4AF70)',
-                boxShadow: '0 0 6px rgba(212, 175, 112, 0.55)',
-              }}
-            />
+          {p.shape === 'petal-rose' && (
+            <svg width="13" height="13" viewBox="0 0 16 16">
+              <path
+                d="M8 1 C12 3, 15 8, 11 13 C9 15, 5 14, 3 10 C1 6, 4 2, 8 1 Z"
+                fill="#E8A2B8"
+                fillOpacity="0.82"
+              />
+            </svg>
           )}
-          {p.shape === 'silver-strip' && (
-            <span
-              className="block w-1.5 h-3 rounded-[1px]"
-              style={{
-                background: 'linear-gradient(180deg, #F8F6F0, #C8CDD5)',
-                boxShadow: '0 0 6px rgba(200, 205, 213, 0.55)',
-              }}
-            />
+          {p.shape === 'petal-gold' && (
+            <svg width="12" height="12" viewBox="0 0 16 16">
+              <path
+                d="M8 1 C12 3, 14 8, 10 13 C8 15, 4 13, 3 9 C2 5, 5 2, 8 1 Z"
+                fill="#E8C98B"
+                fillOpacity="0.78"
+              />
+            </svg>
           )}
           {p.shape === 'diamond' && (
             <span
@@ -126,13 +126,11 @@ export const MetallicConfetti: React.FC<MetallicConfettiProps> = ({
               />
             </svg>
           )}
-          {p.shape === 'curl' && (
-            <svg width="11" height="12" viewBox="0 0 12 14" fill="none">
+          {p.shape === 'sparkle' && (
+            <svg width="11" height="11" viewBox="0 0 14 14">
               <path
-                d="M3 1 C9 3, 2 6, 8 9 C11 10.5, 6 13, 4 13"
-                stroke={p.color}
-                strokeWidth="1.6"
-                strokeLinecap="round"
+                d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z"
+                fill={p.color}
               />
             </svg>
           )}

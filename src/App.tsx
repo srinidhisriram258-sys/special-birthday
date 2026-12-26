@@ -7,8 +7,7 @@ import type { MusicPlayerHandle } from './components/MusicPlayer';
 import { HeaderNav } from './components/HeaderNav';
 import { BunnyFootprints } from './components/BunnyFootprints';
 import { TeddyBear3D } from './components/TeddyBear3D';
-import { LuxuryButterflies } from './components/LuxuryButterflies';
-import { MetallicConfetti } from './components/MetallicConfetti';
+import { Immersive3DUniverse } from './components/Immersive3DUniverse';
 import { LockScreen } from './components/LockScreen';
 import { PinUnlockFireworks } from './components/PinUnlockFireworks';
 import { Screen1Intro } from './components/Screen1Intro';
@@ -123,9 +122,8 @@ export function App() {
       {/* 3. Floating Dedicated Music Player */}
       <MusicPlayer ref={musicPlayerRef} started={musicStarted} />
 
-      {/* Subtle Bunny Footprints, Metallic Confetti & Gold/Silver Butterflies */}
-      {isUnlocked && !showUnlockFireworks && <MetallicConfetti />}
-      {isUnlocked && !showUnlockFireworks && <LuxuryButterflies />}
+      {/* Immersive Multi-Layer 3D Floating Universe (visible from PIN Lock through Screen 8) */}
+      {!showUnlockFireworks && <Immersive3DUniverse />}
       {isUnlocked && !showUnlockFireworks && <BunnyFootprints triggerKey={currentScreen} />}
 
       {/* Medium-Size 3D Teddy Bear Companion */}
