@@ -19,14 +19,14 @@
   body {
     background-color: #070707;
     color: #F8F6F0;
-    font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Nunito Sans', sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   button {
-    font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Nunito Sans', sans-serif;
     letter-spacing: 0.04em;
   }
 
@@ -63,15 +63,15 @@
 }
 
 .font-serif-title {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
 }
 
 .font-royal {
-  font-family: 'Cinzel', serif;
+  font-family: 'Cinzel', 'Playfair Display', serif;
 }
 
 .font-letter-body {
-  font-family: 'Lora', 'Playfair Display', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', 'Nunito Sans', sans-serif;
 }
 
 /* Luxury Royal Black, Champagne Gold & Platinum Silver Glassmorphism */

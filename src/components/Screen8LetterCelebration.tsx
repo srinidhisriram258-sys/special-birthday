@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, RotateCcw, FastForward, Crown } from 'lucide-react';
 import { birthdayConfig } from '../config/birthday';
-import { FireworksCanvas } from './FireworksCanvas';
+import { GoldenHeartFireworksCanvas } from './GoldenHeartFireworksCanvas';
 import { fireGrandCelebration, fireHeartConfetti } from '../utils/confetti';
 import { ButterflySvg } from './FloatingButterflies';
 
@@ -77,8 +77,61 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
 
   return (
     <div className="relative min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 py-12 text-center overflow-hidden">
-      {/* Active Fireworks Simulation on Finale */}
-      {mode === 'grand_finale' && <FireworksCanvas active={true} />}
+      {/* Active Golden Heart Fireworks Simulation on Finale (behind z-30 message card) */}
+      {mode === 'grand_finale' && <GoldenHeartFireworksCanvas active={true} />}
+
+      {/* Namma Kadhal Payanam ❤️ — Love Journey Counter at Top of Screen 8 */}
+      {mode !== 'grand_finale' && (
+        <motion.section
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 max-w-2xl w-full mb-6 px-4 py-5 sm:py-6 rounded-3xl bg-[#070707]/65 backdrop-blur-md border border-[#D4AF70]/35 shadow-[0_0_55px_rgba(212,175,112,0.16)] flex flex-col items-center overflow-hidden"
+          aria-label="Namma Kadhal Payanam Love Journey Counter"
+        >
+          {/* Subtle Floating Golden Hearts & Sparkles */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+            <span className="absolute top-3 left-6 text-xs text-[#E8C98B]/70 animate-pulse">✦</span>
+            <span className="absolute top-4 right-7 text-xs text-[#E8A2B8]/70 animate-pulse">💛</span>
+            <span className="absolute bottom-3 left-8 text-xs text-[#C8CDD5]/60 animate-pulse">✧</span>
+            <span className="absolute bottom-3 right-8 text-xs text-[#E8C98B]/70 animate-pulse">✨</span>
+          </div>
+
+          <p className="font-serif-title text-[11px] sm:text-xs font-bold tracking-[0.26em] text-[#E8C98B] uppercase mb-1">
+            OUR LOVE JOURNEY ❤️
+          </p>
+
+          <h2 className="font-cursive text-3xl sm:text-4xl text-[#F8F6F0] font-normal mb-2">
+            Namma Kadhal Payanam ❤️
+          </h2>
+
+          {/* Central Glowing Golden Heart */}
+          <motion.div
+            animate={{ scale: [1, 1.12, 1] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="my-1.5 inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#D4AF70]/15 border border-[#E8C98B]/50 shadow-[0_0_24px_rgba(212,175,112,0.55)]"
+          >
+            <Heart className="w-5 h-5 text-[#E8C98B] fill-[#D4AF70]" />
+          </motion.div>
+
+          {/* Large Glowing Champagne Gold 876 DAYS */}
+          <p className="font-royal text-4xl sm:text-6xl font-extrabold tracking-wider text-[#E8C98B] drop-shadow-[0_0_24px_rgba(212,175,112,0.85)] mt-1">
+            876 DAYS
+          </p>
+
+          <p className="font-serif-title text-sm sm:text-base font-semibold text-[#F8F6F0] tracking-wide mt-1">
+            2 Years · 4 Months · 24 Days
+          </p>
+
+          <p className="text-xs sm:text-sm font-medium tracking-[0.12em] text-[#C8CDD5] mt-1">
+            August 4, 2024 — December 28, 2026
+          </p>
+
+          <p className="font-handwriting text-lg sm:text-2xl text-[#E8C98B]/95 italic mt-2.5 max-w-lg leading-snug">
+            “Oru naal start aana namma story… ovvoru naalum enakku special di, Hassini. ❤️”
+          </p>
+        </motion.section>
+      )}
 
       {/* STEP 8A: Cinematic 3D Royal Envelope Opening in Heart Universe */}
       {mode === 'jar' && (
@@ -248,7 +301,7 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
                 </div>
               </div>
 
-              {/* Love Loop Button */}
+              {/* My Last Surprise Button (only after complete letter is read) */}
               <motion.button
                 type="button"
                 onClick={handleProceedToGrandFinale}
@@ -257,7 +310,7 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full btn-neon-pink font-semibold text-xs tracking-[0.15em] shadow-lg cursor-pointer shrink-0"
               >
                 <Heart className="w-3.5 h-3.5 fill-current" />
-                <span>{birthdayConfig.letter.replayButtonText}</span>
+                <span>My Last Surprise ❤️</span>
               </motion.button>
             </motion.div>
           )}
@@ -315,6 +368,23 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
               🤍
             </motion.span>
           </div>
+
+          {/* Word-by-Word Cinematic Reveal of Final Emotional Message */}
+          <p className="font-handwriting text-2xl sm:text-4xl text-[#E8C98B] leading-snug mb-4 drop-shadow-[0_0_22px_rgba(248,246,240,0.45)] max-w-xl">
+            {'Un smile dhaan enakku podhum di, Hassini. Happy Birthday, my forever special person! ❤️'
+              .split(' ')
+              .map((word, wIdx) => (
+                <motion.span
+                  key={wIdx}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.25 + wIdx * 0.08, duration: 0.45 }}
+                  className="inline-block mr-1.5"
+                >
+                  {word}
+                </motion.span>
+              ))}
+          </p>
 
           <p className="text-[11px] sm:text-xs font-semibold tracking-[0.25em] text-[#C8CDD5] uppercase mb-2">
             ✦ ONCE AGAIN, HAPPY BIRTHDAY MY HASSINI! ❤️ ✦

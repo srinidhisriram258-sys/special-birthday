@@ -149,7 +149,7 @@ export const Screen6PhotoGallery: React.FC<Screen6PhotoGalleryProps> = ({ onCont
         </div>
 
         <h2 className="font-cursive text-3xl sm:text-4xl text-neon-pink font-normal mb-0.5">
-          Namma Azhagana Ninaivugal ❤️
+          Unnodaya Ninaivugal ❤️
         </h2>
         <p className="text-xs sm:text-sm text-[#FFF4F7]/80 font-light mb-1.5 max-w-md">
           Ovvora photo-vayum tap panni perusa paaru di.

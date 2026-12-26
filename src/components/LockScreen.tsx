@@ -394,29 +394,90 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock, onPinSuccess }
             Enter the date our beautiful story began.
           </p>
 
-          {/* 4 Premium PIN Indicators with Golden Light Pulses */}
+          {/* Small Golden Heart Lock Badge Above PIN Slots */}
+          <div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.2em] text-[#E8C98B]/90 uppercase">
+            <span className="text-xs drop-shadow-[0_0_8px_rgba(212,175,112,0.8)]">💛</span>
+            <span>Enter 4-Digit Secret</span>
+          </div>
+
+          {/* 4 Luxury Circular 3D Glass PIN Slots with Individual Digit Animations */}
           <div className="flex items-center justify-center gap-3.5 sm:gap-4 mb-3" aria-label="PIN progress">
             {[0, 1, 2, 3].map((slot) => {
               const isFilled = slot < pin.length;
+              const isJustEntered = slot === pin.length - 1 && status === 'locked';
+              const isUnlocking = status === 'unlocking';
               const isErr = status === 'error';
 
               return (
-                <div
+                <motion.div
                   key={slot}
-                  className={`w-11 h-12 sm:w-12 sm:h-13 rounded-2xl flex items-center justify-center border transition-all duration-150 ${
+                  animate={
+                    isUnlocking && !reducedMotion
+                      ? { scale: [1, 1.18, 1.08], y: [0, -5, 0] }
+                      : isJustEntered && !reducedMotion
+                        ? { scale: [0.85, 1.18, 1.04], y: [0, -6, 0] }
+                        : { scale: 1, y: 0 }
+                  }
+                  transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                  className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center border-2 transition-all duration-200 overflow-visible ${
                     isErr
-                      ? 'bg-rose-500/25 border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.6)] scale-105'
-                      : isFilled
-                      ? 'bg-gradient-to-br from-[#E8C98B]/35 to-[#D4AF70]/20 border-[#E8C98B] shadow-[0_0_18px_rgba(212,175,112,0.65)] scale-105'
-                      : 'bg-[#070707]/70 border-[#D4AF70]/30'
+                      ? 'bg-[#2A0E16]/85 border-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.65),inset_0_4px_10px_rgba(0,0,0,0.8)]'
+                      : isUnlocking
+                        ? 'bg-gradient-to-br from-[#F3DCAA]/40 via-[#D4AF70]/30 to-[#070707] border-[#F8F6F0] shadow-[0_0_28px_rgba(232,201,139,0.95),inset_0_1px_2px_rgba(248,246,240,0.6)]'
+                        : isFilled
+                          ? 'bg-gradient-to-br from-[#E8C98B]/30 via-[#101014]/85 to-[#070707] border-[#E8C98B] shadow-[0_0_20px_rgba(212,175,112,0.6),inset_0_1px_2px_rgba(200,205,213,0.45),inset_0_4px_10px_rgba(0,0,0,0.85)]'
+                          : 'bg-[#070707]/85 border-[#D4AF70]/40 shadow-[inset_0_4px_10px_rgba(0,0,0,0.9),inset_0_1px_1px_rgba(200,205,213,0.22)]'
                   }`}
                 >
-                  {isFilled ? (
-                    <span className="text-base sm:text-lg animate-pulse">💛</span>
-                  ) : (
-                    <span className="w-2 h-2 rounded-full bg-[#C8CDD5]/40" />
+                  {/* Platinum-White Shimmer Ring on Active Slot */}
+                  {(isJustEntered || isUnlocking) && !reducedMotion && (
+                    <motion.span
+                      key={`pulse-${slot}-${pin.length}-${status}`}
+                      initial={{ scale: 0.75, opacity: 0.9 }}
+                      animate={{ scale: 1.55, opacity: 0 }}
+                      transition={{ duration: 0.55, ease: 'easeOut' }}
+                      className="absolute inset-0 rounded-full border border-[#F8F6F0]/80 pointer-events-none"
+                    />
                   )}
-                </div>
+
+                  {/* Tiny Heart-Shaped Sparkles Bursting Around Just-Entered Slot */}
+                  {(isJustEntered || isUnlocking) && !reducedMotion && (
+                    <>
+                      <motion.span
+                        key={`sp1-${slot}-${pin.length}-${status}`}
+                        initial={{ opacity: 1, y: 0, x: 0, scale: 0.6 }}
+                        animate={{ opacity: 0, y: -22, x: -12, scale: 1 }}
+                        transition={{ duration: 0.55 }}
+                        className="absolute -top-1 text-[10px] pointer-events-none"
+                      >
+                        💛
+                      </motion.span>
+                      <motion.span
+                        key={`sp2-${slot}-${pin.length}-${status}`}
+                        initial={{ opacity: 1, y: 0, x: 0, scale: 0.6 }}
+                        animate={{ opacity: 0, y: -20, x: 14, scale: 1 }}
+                        transition={{ duration: 0.55, delay: 0.05 }}
+                        className="absolute -top-1 text-[10px] text-[#F8F6F0] pointer-events-none"
+                      >
+                        ✦
+                      </motion.span>
+                    </>
+                  )}
+
+                  {isFilled ? (
+                    <motion.span
+                      key={`dot-${slot}-${isFilled}`}
+                      initial={reducedMotion ? undefined : { scale: 0.4, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.22 }}
+                      className="text-base sm:text-lg drop-shadow-[0_0_8px_rgba(232,201,139,0.85)]"
+                    >
+                      💛
+                    </motion.span>
+                  ) : (
+                    <span className="w-2 h-2 rounded-full bg-[#C8CDD5]/35" />
+                  )}
+                </motion.div>
               );
             })}
           </div>

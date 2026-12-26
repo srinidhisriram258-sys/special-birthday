@@ -424,7 +424,7 @@ export const birthdayConfig: BirthdayConfig = {
   },
 
   gallery: {
-    title: "Namma Azhagana Ninaivugal ❤️",
+    title: "Unnodaya Ninaivugal ❤️",
     subtitle: "Ovvora photo-layum oru chinna sandhosham irukku di.",
     photos: [
       {
@@ -510,7 +510,7 @@ export const birthdayConfig: BirthdayConfig = {
     paragraphs: [
       "Namma love journey August 4, 2024-la start aachu. Andha time-la unna romba pudikkum. Rendu perum neraya pesuvom. Namma first meet tuition-la dhaan nadandhuchu. Unkitta love sonnadhu kooda tuition-la dhaan.",
       "Evlo kastamaana situation-ah irundhaalum unna paatha odaney enakku happy-ah aagidum. En life-la ella situation-layum nee en kooda irundhirukka. Namma rendu perum neraya sanda pottirukkom. Aana evlo sanda vandhaalum naan dhaan thirumba vandhu unkitta pesuven. Nee evlo sanda pottalum vandhu pesa maatta. Aana adhellam thaandi unna enakku romba pudikkum.",
-      "En kooda irukkuradhukkaga nee evlo naal wait pannirukka. Unakkaga naan neraya kashtangalaiyum santhoshangalaiyum experience pannirukken. Naan evlo kashtapattalum unna happy-ah vechu paathukkanum-ngradhu dhaan en aasai.",
+      "Unakkaga evlo naal venumnaalum wait panna naan ready di, Hassini. Un mela irukkura en love-ku avasaram illa; un manasula enakku irukkura idam dhaan enakku mukkiyam. Unna pressure pannaama, un happiness-ah respect panni, un kooda indha journey-ah beautiful-ah continue pannanum. Unakkaga naan neraya kashtangalaiyum santhoshangalaiyum experience pannirukken. Naan evlo kashtapattalum unna happy-ah vechu paathukkanum-ngradhu dhaan en aasai.",
       "Ennala un family-ku endha kashtamum vara koodaadhu. Evlo situations vandhaalum adhai thairiyama face panni namma love-ah kaapathikkanum. Love-la kashtapattu oruthar kidaikkuradhu dhaan oru azhagana feeling. Andha maadhiri nee enakku kidaicha oru God's Gift.",
       "Yaarukku unna pudikkalanaalum parava illa. Enakku unna eppovume pudikkum. Unna mattum dhaan love pannitu iruppen. Unakku appuram innoru love en life-la kandippa illa. Nee evlo hurt pannalum unna vittu poga enakku manasu varaadhu. Un koodave irukkanum-ngradhu dhaan en aasai.",
       "Unakkaga enna venaalum panna ready-ah irukken. En life-la nee irukkuradhukkaaga naan romba happy. Unna eppovume happy-ah paathukkanum. Unakku enna pudichirundha en koodave iru. Unna oru Rani maadhiri paathuppen. Yaarukkagavum unna vittu kudukka maatten."
