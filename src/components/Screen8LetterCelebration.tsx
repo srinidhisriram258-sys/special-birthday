@@ -7,11 +7,15 @@ import { fireGrandCelebration, fireHeartConfetti } from '../utils/confetti';
 import { ButterflySvg } from './FloatingButterflies';
 
 const HIGHLIGHT_PHRASES = [
+  'My Princess',
+  'Rani maadhiri',
+  'rani maadhiri',
   'August 4, 2024',
   'tuition-la',
   "God's Gift",
-  'Rani maadhiri',
   'my Hassini',
+  'Hassini',
+  'Forever',
 ];
 
 function renderHighlightedParagraph(text: string): React.ReactNode {
@@ -264,10 +268,17 @@ export const Screen8LetterCelebration: React.FC<Screen8LetterCelebrationProps> =
             )}
           </div>
 
-          {/* Letter Content: Lora Medium + Bright Diamond White + Champagne Gold Highlights */}
-          <div className="relative z-10 max-h-[52vh] sm:max-h-[56vh] overflow-y-auto overscroll-contain pr-2 pb-2 space-y-4 font-letter-body font-medium text-[15.5px] sm:text-[17.5px] text-[#F8F6F0] leading-[1.85]">
+          {/* Letter Content: Readable Body + Bright Diamond White + Champagne Gold Highlights */}
+          <div className="relative z-10 max-h-[52vh] sm:max-h-[56vh] overflow-y-auto overscroll-contain pr-2 pb-2 space-y-4 font-letter-body font-medium text-[15.5px] sm:text-[17px] text-[#F8F6F0] leading-[1.85]">
             {fullLetterText.slice(0, displayedTextLength).split('\n\n').map((para, idx) => (
-              <p key={idx}>{renderHighlightedParagraph(para)}</p>
+              <motion.p
+                key={idx}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45 }}
+              >
+                {renderHighlightedParagraph(para)}
+              </motion.p>
             ))}
             {!isTypingDone && (
               <span className="inline-block w-1.5 h-5 bg-[#E8C98B] animate-pulse ml-0.5 align-middle" />

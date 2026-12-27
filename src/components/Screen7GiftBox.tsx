@@ -134,8 +134,12 @@ export const Screen7GiftBox: React.FC<Screen7GiftBoxProps> = ({ onContinue }) =>
                   {birthdayConfig.giftBox.modalTitle}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-pink-100/90 font-light max-w-xs leading-relaxed mb-6">
+                <p className="text-xs sm:text-sm text-pink-100/90 font-light max-w-xs leading-relaxed mb-4">
                   {birthdayConfig.giftBox.modalMessage}
+                </p>
+
+                <p className="text-[11px] font-handwriting text-[#E8C98B] mb-3 tracking-wide">
+                  Next: En manasula irukkura unmaiyaana kadhal kadhai... 💌✨
                 </p>
 
                 <motion.button
